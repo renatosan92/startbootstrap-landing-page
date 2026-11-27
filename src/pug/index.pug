@@ -1,244 +1,182 @@
 doctype html
-html(lang='en')
+html(lang='es')
 
     head
 
         meta(charset='utf-8')
         meta(name='viewport', content='width=device-width, initial-scale=1, shrink-to-fit=no')
-        meta(name='description', content='')
-        meta(name='author', content='')
+        meta(name='description', content='Trading en Paz: aprende los sistemas de Oro y Nasdaq con Fabián Cabrera y sigue tu avance en tu panel de alumno.')
+        meta(property='og:title', content='Trading en Paz')
+        meta(property='og:description', content='Planes ELITE y GOAT, con panel de alumno para tu licencia, tus SET y tu seguimiento.')
 
-        title Landing Page - Start Bootstrap Theme
+        title Trading en Paz
 
-        // Favicon
-        link(rel='icon', type='image/x-icon', href='assets/favicon.ico')
-
-        // Bootstrap icons
-        link(href='https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css', rel='stylesheet', type='text/css')
-
-        // Google fonts
-        link(href='https://fonts.googleapis.com/css?family=Lato:300,400,700,300italic,400italic,700italic', rel='stylesheet', type='text/css')
+        link(rel='icon', type='image/png', href='assets/favicon.png')
 
         // Core theme CSS (includes Bootstrap)
         link(href='css/styles.css', rel='stylesheet')
 
     body
 
-        // Navigation
-        nav.navbar.navbar-light.bg-light.static-top
+        // Barra superior
+        nav.navbar.tep-bar.sticky-top
+            .container.flex-wrap.gap-2
+                a.navbar-brand.tep-brand(href='#top')
+                    img(src='assets/img/logo-trading-en-paz.webp', alt='', width='44', height='33')
+                    span TRADING EN PAZ
+                .d-flex.align-items-center.gap-1.flex-wrap
+                    a.tep-navlink.d-none.d-md-inline(href='#metodo') Método
+                    a.tep-navlink.d-none.d-md-inline(href='#planes') Planes
+                    a.tep-navlink.d-none.d-md-inline(href='#preguntas') Preguntas
+                    a.btn.tep-btn-line.btn-sm(href='panel.html') Entrar a mi panel
+
+        // Portada
+        header.tep-hero#top
             .container
-                a.navbar-brand(href='#!') Start Bootstrap
-                a.btn.btn-primary(href='#signup') Sign Up
+                img.tep-ram(src='assets/img/carnero.png', alt='', width='240', height='171')
+                h1
+                    span.tep-h1a TRADING EN PAZ
+                    span.tep-h1b Opera Oro y Nasdaq con un sistema, y sigue tu avance en tu propio panel.
+                p.tep-lead.mx-auto Cada alumno tiene su panel: licencia y descarga de AlgoTEP, SET files listos para operar, vigencias de sus productos y, en GOAT, el seguimiento 1-1 con Fabián.
+                .d-flex.justify-content-center.flex-wrap.gap-2.mt-4
+                    a.btn.tep-btn-gold.btn-lg(href='#planes') Ver planes ELITE y GOAT
+                    a.btn.tep-btn-line.btn-lg(href='panel.html') Ya soy alumno
 
-        // Masthead
-        header.masthead
-            .container.position-relative
-                .row.justify-content-center
-                    .col-xl-6
-                        .text-center.text-white
-                            // Page heading
-                            h1.mb-5 Generate more leads with a professional landing page!
-
-                            // Signup form
-
-                            // * * * * * * * * * * * * * * *
-                            // * * SB Forms Contact Form * *
-                            // * * * * * * * * * * * * * * *
-
-                            // This form is pre-integrated with SB Forms.
-                            // To make this form functional, sign up at
-                            // https://startbootstrap.com/solution/contact-forms
-                            // to get an API token!
-
-                            form.form-subscribe#contactForm(data-sb-form-api-token='API_TOKEN')
-
-                                // Email address input
-                                .row
-                                    .col
-                                        input#emailAddress.form-control.form-control-lg(type='email' placeholder='Email Address' data-sb-validations='required,email')
-                                        .invalid-feedback.text-white(data-sb-feedback='emailAddress:required')
-                                            | Email Address is required.
-                                        .invalid-feedback.text-white(data-sb-feedback='emailAddress:email')
-                                            | Email Address Email is not valid.
-
-                                    .col-auto
-                                        button#submitButton.btn.btn-primary.btn-lg.disabled(type='submit') Submit
-
-                                // Submit success message
-                                //
-                                // This is what your users will see when the form
-                                // has successfully submitted
-
-                                #submitSuccessMessage.d-none
-                                    .text-center.mb-3
-                                        .fw-bolder Form submission successful!
-                                        p To activate this form, sign up at
-                                        a.text-white(href='https://startbootstrap.com/solution/contact-forms') https://startbootstrap.com/solution/contact-forms
-
-                                // Submit error message
-                                //
-                                // This is what your users will see when there is
-                                // an error submitting the form
-
-                                #submitErrorMessage.d-none
-                                    .text-center.text-danger.mb-3 Error sending message!
-
-        // Icons Grid
-        section.features-icons.bg-light.text-center
+        // Método
+        section.tep-sec#metodo
             .container
-                .row
-                    .col-lg-4
-                        .features-icons-item.mx-auto.mb-5.mb-lg-0.mb-lg-3
-                            .features-icons-icon.d-flex
-                                i.bi-window.m-auto.text-primary
-                            h3 Fully Responsive
-                            p.lead.mb-0 This theme will look great on any device, no matter the size!
-                    .col-lg-4
-                        .features-icons-item.mx-auto.mb-5.mb-lg-0.mb-lg-3
-                            .features-icons-icon.d-flex
-                                i.bi-layers.m-auto.text-primary
-                            h3 Bootstrap 5 Ready
-                            p.lead.mb-0 Featuring the latest build of the new Bootstrap 5 framework!
-                    .col-lg-4
-                        .features-icons-item.mx-auto.mb-0.mb-lg-3
-                            .features-icons-icon.d-flex
-                                i.bi-terminal.m-auto.text-primary
-                            h3 Easy to Use
-                            p.lead.mb-0 Ready to use with your own content, or customize the source files!
+                h2 Cómo avanzas en Trading en Paz
+                p.tep-intro El orden en que trabaja un alumno desde el primer día.
+                .row.g-0.tep-ruta
+                    .col-12.col-md-6.col-lg-3
+                        .tep-step
+                            b Paso 1
+                            h3 Aprende el sistema
+                            p Módulos con más de 250 videos sobre los sistemas de Oro y Nasdaq.
+                    .col-12.col-md-6.col-lg-3
+                        .tep-step
+                            b Paso 2
+                            h3 Calibra
+                            p Sesiones de Q&amp;A, backtesting y mindset para ajustar tu ejecución.
+                    .col-12.col-md-6.col-lg-3
+                        .tep-step
+                            b Paso 3
+                            h3 Opera en vivo
+                            p Live trading con Fabián: 3 veces por semana en ELITE, 4 en GOAT.
+                    .col-12.col-md-6.col-lg-3
+                        .tep-step
+                            b Paso 4
+                            h3 Revisa y corrige
+                            p Tus SET y tu portafolio en el panel y, en GOAT, el seguimiento 1-1 con compromisos.
 
-        // Image Showcases
-        section.showcase
-            .container-fluid.p-0
-                .row.g-0
-                    .col-lg-6.order-lg-2.text-white.showcase-img(style="background-image: url('assets/img/bg-showcase-1.jpg');")
-                    .col-lg-6.order-lg-1.my-auto.showcase-text
-                        h2 Fully Responsive Design
-                        p.lead.mb-0
-                            | When you use a theme created by Start Bootstrap, you know that the theme will look great on any device, whether it's a phone, tablet, or desktop the page will behave responsively!
-                .row.g-0
-                    .col-lg-6.text-white.showcase-img(style="background-image: url('assets/img/bg-showcase-2.jpg');")
-                    .col-lg-6.my-auto.showcase-text
-                        h2 Updated For Bootstrap 5
-                        p.lead.mb-0
-                            | Newly improved, and full of great utility classes, Bootstrap 5 is leading the way in mobile responsive web development! All of the themes on Start Bootstrap are now using Bootstrap 5!
-                .row.g-0
-                    .col-lg-6.order-lg-2.text-white.showcase-img(style="background-image: url('assets/img/bg-showcase-3.jpg');")
-                    .col-lg-6.order-lg-1.my-auto.showcase-text
-                        h2 Easy to Use & Customize
-                        p.lead.mb-0
-                            | Landing Page is just HTML and CSS with a splash of SCSS for users who demand some deeper customization options. Out of the box, just add your content and images, and your new landing page will be ready to go!
-
-        // Testimonials
-        section.testimonials.text-center.bg-light
+        // Planes
+        section.tep-sec#planes
             .container
-                h2.mb-5 What people are saying...
-                .row
-                    .col-lg-4
-                        .testimonial-item.mx-auto.mb-5.mb-lg-0
-                            img.img-fluid.rounded-circle.mb-3(src='assets/img/testimonials-1.jpg', alt='...')
-                            h5 Margaret E.
-                            p.font-weight-light.mb-0 "This is fantastic! Thanks so much guys!"
-                    .col-lg-4
-                        .testimonial-item.mx-auto.mb-5.mb-lg-0
-                            img.img-fluid.rounded-circle.mb-3(src='assets/img/testimonials-2.jpg', alt='...')
-                            h5 Fred S.
-                            p.font-weight-light.mb-0
-                                | "Bootstrap is amazing. I've been using it to create lots of super nice landing pages."
-                    .col-lg-4
-                        .testimonial-item.mx-auto.mb-5.mb-lg-0
-                            img.img-fluid.rounded-circle.mb-3(src='assets/img/testimonials-3.jpg', alt='...')
-                            h5 Sarah W.
-                            p.font-weight-light.mb-0 "Thanks so much for making these free resources available to us!"
+                h2 Planes
+                p.tep-intro Los dos planes incluyen el panel del alumno. GOAT suma el acompañamiento 1-1 y el chat privado con Fabián.
+                .row.g-4.tep-planes
+                    .col-12.col-lg-6
+                        article.tep-plan
+                            span.tep-t Pago único
+                            h3.tep-plate.tep-plate-elite ELITE
+                            p.tep-pitch Pagas una sola vez y el ecosistema es tuyo para siempre, con todas las actualizaciones incluidas.
+                            ul
+                                li Sistemas Oro y Nasdaq + actualizaciones
+                                li Live trading 3x semana, 4 meses
+                                li Chatbot con IA
+                                li Sesiones de calibración: Q&amp;A, Backtesting, Mindset
+                                li Módulos con +250 videos y biblioteca de grabaciones
+                                li Comunidad privada Discord / Skool y Feminidad en Paz
+                                li.tep-panel Panel del alumno: licencia de AlgoTEP, SET files y vigencias
+                            a.btn.tep-btn-line(href='https://wa.me/573159160952?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20ELITE', target='_blank', rel='noopener') Quiero ELITE
+                    .col-12.col-lg-6
+                        article.tep-plan.tep-plan-goat
+                            span.tep-t Con entrevista
+                            h3.tep-plate.tep-plate-goat GOAT
+                            p.tep-pitch Todo lo de ELITE, con Fabián siguiendo tu operativa uno a uno.
+                            ul
+                                li Todo lo de ELITE
+                                li Lunes: Masterclass de Mindset
+                                li Acompañamiento 1-1 GOAT
+                                li Chat 1-1 privado con Fabián por WhatsApp
+                                li Live trading 4x semana
+                                li Comunidad privada WhatsApp GOAT
+                                li.tep-panel Panel GOAT: SET privados, sesiones 1-1 y compromisos
+                            a.btn.tep-btn-gold(href='https://wa.me/573159160952?text=Hola%2C%20quiero%20agendar%20mi%20entrevista%20GOAT', target='_blank', rel='noopener') Agendar entrevista GOAT
 
-        // Call to Action
-        section#signup.call-to-action.text-white.text-center
-            .container.position-relative
-                .row.justify-content-center
-                    .col-xl-6
-                        h2.mb-4 Ready to get started? Sign up now!
-                        // Signup form
-                        
-                        // * * * * * * * * * * * * * * *
-                        // * * SB Forms Contact Form * *
-                        // * * * * * * * * * * * * * * *
-
-                        // This form is pre-integrated with SB Forms.
-                        // To make this form functional, sign up at
-                        // https://startbootstrap.com/solution/contact-forms
-                        // to get an API token!
-
-                        form.form-subscribe#contactFormFooter(data-sb-form-api-token='API_TOKEN')
-
-                            // Email address input
-                            .row
-                                .col
-                                    input#emailAddressBelow.form-control.form-control-lg(type='email' placeholder='Email Address' data-sb-validations='required,email')
-                                    .invalid-feedback.text-white(data-sb-feedback='emailAddressBelow:required')
-                                        | Email Address is required.
-                                    .invalid-feedback.text-white(data-sb-feedback='emailAddressBelow:email')
-                                        | Email Address Email is not valid.
-
-                                .col-auto
-                                    button#submitButton.btn.btn-primary.btn-lg.disabled(type='submit') Submit
-
-                            // Submit success message
-                            //
-                            // This is what your users will see when the form
-                            // has successfully submitted
-
-                            #submitSuccessMessage.d-none
-                                .text-center.mb-3
-                                    .fw-bolder Form submission successful!
-                                    p To activate this form, sign up at
-                                    a.text-white(href='https://startbootstrap.com/solution/contact-forms') https://startbootstrap.com/solution/contact-forms
-
-                            // Submit error message
-                            //
-                            // This is what your users will see when there is
-                            // an error submitting the form
-
-                            #submitErrorMessage.d-none
-                                .text-center.text-danger.mb-3 Error sending message!
-
-        // Footer
-        footer.footer.bg-light
+        // Panel
+        section.tep-sec
             .container
-                .row
-                    .col-lg-6.h-100.text-center.text-lg-start.my-auto
-                        ul.list-inline.mb-2
-                            li.list-inline-item
-                                a(href='#!') About
-                            li.list-inline-item ⋅
-                            li.list-inline-item
-                                a(href='#!') Contact
-                            li.list-inline-item ⋅
-                            li.list-inline-item
-                                a(href='#!') Terms of Use
-                            li.list-inline-item ⋅
-                            li.list-inline-item
-                                a(href='#!') Privacy Policy
-                        p.text-muted.small.mb-4.mb-lg-0 &copy; Your Website 2023. All Rights Reserved.
-                    .col-lg-6.h-100.text-center.text-lg-end.my-auto
-                        ul.list-inline.mb-0
-                            li.list-inline-item.me-4
-                                a(href='#!')
-                                    i.bi-facebook.fs-3
-                            li.list-inline-item.me-4
-                                a(href='#!')
-                                    i.bi-twitter.fs-3
-                            li.list-inline-item
-                                a(href='#!')
-                                    i.bi-instagram.fs-3
+                .row.g-4.align-items-center
+                    .col-12.col-lg-6
+                        h2.text-start Qué encuentras en tu panel
+                        p.tep-intro.text-start.ms-0 Entras con tu correo y ves esto:
+                        ol.tep-list
+                            li
+                                b Lo que tienes pendiente
+                                | Compromisos abiertos y avisos de renovación, arriba de todo.
+                            li
+                                b Tu licencia de AlgoTEP
+                                | Correo, llave, descarga y tus terminales.
+                            li
+                                b SET files listos para operar
+                                | Filtra por temporalidad y perfil de riesgo y descarga.
+                            li
+                                b Tus vigencias
+                                | Qué productos tienes y cuántos días les quedan.
+                            li
+                                b Seguimiento GOAT
+                                | Sesiones 1-1, compromisos y tu objetivo con Fabián.
+                    .col-12.col-lg-6
+                        .tep-peek
+                            p.tep-t
+                                | Así se ve tu panel
+                                span.tep-demo ejemplo
+                            .tep-peek-row
+                                span Pendiente
+                                b 4 compromisos abiertos
+                            .tep-peek-row
+                                span Algoritmo Oro Metatrader 5
+                                b.tep-mono 313 días
+                            .tep-bar
+                                i(style='width:14%')
+                            .tep-peek-row
+                                span Compromisos de la última sesión
+                                b.tep-mono 5 de 9
+                            a.btn.tep-btn-gold.w-100.mt-3(href='panel.html') Abrir el panel de ejemplo
+
+        // Preguntas
+        section.tep-sec#preguntas
+            .container.tep-faq
+                h2 Preguntas frecuentes
+                details
+                    summary ¿Cómo entro a mi panel?
+                    p Con el correo y la contraseña de tu cuenta de alumno, desde el botón "Entrar a mi panel".
+                details
+                    summary ¿Los alumnos actuales también tienen panel?
+                    p Sí. Todos los alumnos ELITE y GOAT activos lo tienen con su plan ya configurado.
+                details
+                    summary ¿Qué ve un alumno ELITE y qué ve uno GOAT?
+                    p Los dos ven su licencia de AlgoTEP, los SET de la comunidad y sus vigencias. GOAT además ve los SET privados y su seguimiento 1-1 con Fabián.
+                details
+                    summary ¿Qué métodos de pago aceptan?
+                    p PayPal, tarjeta o criptomonedas, en un pago único. Te ayudamos por WhatsApp.
+
+        // Pie
+        footer.tep-foot
+            .container
+                p
+                    strong Aviso de riesgo:
+                    |  el trading conlleva un alto riesgo y puede provocar la pérdida de todo el capital invertido. Los resultados pasados no garantizan resultados futuros. El contenido de Trading en Paz es educativo y no constituye asesoramiento financiero.
+                p.mb-0
+                    | © 2026 Trading en Paz · Fabián Cabrera ·
+                    a(href='https://www.youtube.com/@Lacabrafabian') YouTube
+                    |  ·
+                    a(href='https://www.instagram.com/lacabrafabian') Instagram
+                    |  ·
+                    a(href='https://www.facebook.com/tradingenpazoficial') Facebook
+
+        a.tep-wa(href='https://wa.me/573159160952', target='_blank', rel='noopener') WhatsApp
 
         // Bootstrap core JS
         script(src='https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js')
-
-        // Core theme JS
-        script(src='js/scripts.js')
-
-        // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
-        // * *                               SB Forms JS                               * *
-        // * * Activate your form at https://startbootstrap.com/solution/contact-forms * *
-        // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * *
-
-        script(src='https://cdn.startbootstrap.com/sb-forms-latest.js')
