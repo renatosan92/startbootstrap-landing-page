@@ -1,8 +1,20 @@
 // 
-// Colors
+// Colors: identidad Black Paz de Trading en Paz
 // 
 
-// Use this file to override Bootstrap color defaults
+$tep-night: #0f0618;
+$tep-panel: #15101f;
+$tep-panel-2: #1d1429;
+$tep-line: #352943;
+$tep-ink: #faf7ff;
+$tep-muted: #b9b1c6;
+$tep-faint: #8a7f9a;
+$tep-gold: #f5dfaa;
+$tep-gold-edge: #e6c87c;
+$tep-violet: #9764c7;
+$tep-ok: #3ecf8e;
 
-// Uncomment and build to see example
-// $primary: #10ac8a;
+$primary: $tep-violet;
+$body-bg: $tep-night;
+$body-color: $tep-ink;
+$link-color: $tep-gold;

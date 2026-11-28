@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Black Friday para estudiantes | Trading en Paz</title>
+<meta name="description" content="Descuento de Black Friday para estudiantes de Trading en Paz.">
+<!--
+  CÓMO EDITAR ESTA PÁGINA
+  1. Cambia los valores de CONFIG (abajo, en el <script>): fechas, enlace de pago y WhatsApp.
+  2. Busca los textos entre [CORCHETES] y reemplázalos por los tuyos.
+  3. Sube este archivo a tu web (o pégalo en un bloque HTML de tu plataforma).
+-->
+<style>
+  :root{
+    --bg:#0b0d10; --bg2:#13171c; --card:#181d24; --line:#262d36;
+    --text:#eef1f4; --muted:#9aa5b1; --gold:#f2c14e; --gold2:#e0a82e;
+    --green:#3ecf8e; --radius:16px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .bar{background:var(--gold);color:#111;text-align:center;font-weight:700;font-size:14px;padding:10px 16px}
+  header{display:flex;justify-content:space-between;align-items:center;padding:18px 0}
+  .logo{font-weight:800;letter-spacing:.5px;font-size:18px}
+  .logo span{color:var(--gold)}
+  .btn{display:inline-block;background:var(--gold);color:#111;font-weight:800;text-decoration:none;padding:16px 28px;border-radius:999px;transition:transform .15s,background .15s;text-align:center}
+  .btn:hover{background:var(--gold2);transform:translateY(-2px)}
+  .btn.small{padding:10px 18px;font-size:14px}
+  .hero{padding:56px 0 64px;text-align:center}
+  .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+  h1{font-size:clamp(34px,6vw,60px);line-height:1.1;margin:20px 0 16px;font-weight:900}
+  h1 em{font-style:normal;color:var(--gold)}
+  .lead{color:var(--muted);font-size:clamp(17px,2.2vw,20px);max-width:640px;margin:0 auto 32px}
+  .price{display:flex;justify-content:center;align-items:baseline;gap:16px;margin-bottom:28px;flex-wrap:wrap}
+  .old{color:var(--muted);text-decoration:line-through;font-size:24px}
+  .new{font-size:52px;font-weight:900;color:var(--gold)}
+  .off{background:var(--green);color:#062;font-weight:800;border-radius:8px;padding:4px 10px;font-size:15px}
+  .countdown{display:flex;justify-content:center;gap:12px;margin:32px 0 8px}
+  .cd{background:var(--card);border:1px solid var(--line);border-radius:12px;min-width:76px;padding:12px 8px}
+  .cd b{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+  .cd small{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:1px}
+  .cd-note{color:var(--muted);font-size:14px}
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(26px,4vw,38px);line-height:1.2;margin-bottom:12px;text-align:center}
+  .sub{color:var(--muted);text-align:center;max-width:620px;margin:0 auto 40px}
+  .grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  .card h3{font-size:18px;margin-bottom:6px}
+  .card p{color:var(--muted);font-size:15px}
+  .ico{width:40px;height:40px;border-radius:10px;background:rgba(242,193,78,.12);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;margin-bottom:14px}
+  .offer{max-width:520px;margin:0 auto;background:linear-gradient(180deg,#1c2129,#14181e);border:2px solid var(--gold);border-radius:22px;padding:32px;text-align:center}
+  .offer ul{list-style:none;text-align:left;margin:24px 0}
+  .offer li{padding:10px 0 10px 30px;border-bottom:1px solid var(--line);position:relative}
+  .offer li::before{content:"✓";position:absolute;left:4px;color:var(--green);font-weight:900}
+  .offer .btn{width:100%}
+  .guarantee{color:var(--muted);font-size:14px;margin-top:14px}
+  blockquote{font-size:16px}
+  blockquote footer{margin-top:14px;color:var(--gold);font-weight:700;font-size:14px}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px;max-width:760px;margin-left:auto;margin-right:auto}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--muted);margin-top:10px}
+  .final{text-align:center}
+  footer.site{border-top:1px solid var(--line);padding:32px 0;color:var(--muted);font-size:13px}
+  .risk{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+  .wa{position:fixed;right:16px;bottom:16px;background:#25d366;color:#05301a;font-weight:800;text-decoration:none;border-radius:999px;padding:12px 18px;box-shadow:0 6px 20px rgba(0,0,0,.4);font-size:14px}
+  .ended .btn{pointer-events:none;opacity:.5}
+  @media (max-width:520px){
+    .cd{min-width:64px}.cd b{font-size:24px}.new{font-size:42px}
+    header .btn{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="bar" id="topbar">BLACK FRIDAY PARA ESTUDIANTES · [X]% DE DESCUENTO · SOLO HASTA EL 30 DE NOVIEMBRE</div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">TRADING <span>EN PAZ</span></div>
+    <a class="btn small" href="#oferta">Ver la oferta</a>
+  </header>
+
+  <div class="hero">
+    <span class="tag">Exclusivo para estudiantes</span>
+    <h1>Opera con calma.<br><em>[X]% de descuento</em> este Black Friday.</h1>
+    <p class="lead">[Una frase sobre lo que aprenden: por ejemplo, un método claro para operar sin ansiedad, con gestión de riesgo y acompañamiento real.]</p>
+    <div class="price">
+      <span class="old">[$PRECIO NORMAL]</span>
+      <span class="new">[$PRECIO BF]</span>
+      <span class="off">-[X]%</span>
+    </div>
+    <a class="btn cta" href="#oferta">Quiero mi descuento</a>
+
+    <div class="countdown" aria-label="Tiempo restante de la oferta">
+      <div class="cd"><b id="d">00</b><small>días</small></div>
+      <div class="cd"><b id="h">00</b><small>horas</small></div>
+      <div class="cd"><b id="m">00</b><small>min</small></div>
+      <div class="cd"><b id="s">00</b><small>seg</small></div>
+    </div>
+    <p class="cd-note" id="cdnote">La oferta termina el 30 de noviembre.</p>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Qué vas a conseguir</h2>
+    <p class="sub">[Resume en una línea la transformación del alumno.]</p>
+    <div class="grid">
+      <div class="card"><div class="ico">1</div><h3>[Beneficio 1]</h3><p>[Por ejemplo: un plan de trading propio, con reglas claras de entrada y salida.]</p></div>
+      <div class="card"><div class="ico">2</div><h3>[Beneficio 2]</h3><p>[Por ejemplo: gestión del riesgo para proteger tu capital.]</p></div>
+      <div class="card"><div class="ico">3</div><h3>[Beneficio 3]</h3><p>[Por ejemplo: control emocional para operar sin miedo ni impulsos.]</p></div>
+      <div class="card"><div class="ico">4</div><h3>[Beneficio 4]</h3><p>[Por ejemplo: comunidad y mentorías para no operar solo.]</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="oferta">
+  <div class="wrap">
+    <h2>La oferta de Black Friday</h2>
+    <p class="sub">Solo para estudiantes de Trading en Paz y solo hasta el 30 de noviembre.</p>
+    <div class="offer">
+      <div class="price">
+        <span class="old">[$PRECIO NORMAL]</span>
+        <span class="new">[$PRECIO BF]</span>
+      </div>
+      <ul>
+        <li>[Producto o módulo incluido 1]</li>
+        <li>[Producto o módulo incluido 2]</li>
+        <li>[Mentoría / sesión en vivo incluida]</li>
+        <li>[Acceso a la comunidad]</li>
+        <li>[Bono exclusivo de Black Friday]</li>
+      </ul>
+      <a class="btn cta" id="paylink" href="#" rel="noopener">Comprar con [X]% de descuento</a>
+      <p class="guarantee">[Código de descuento: BLACKFRIDAY · Garantía o política de devolución, si la tienes]</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Lo que dicen los alumnos</h2>
+    <p class="sub">[Usa testimonios reales con permiso del alumno.]</p>
+    <div class="grid">
+      <blockquote class="card">“[Testimonio del alumno 1]”<footer>[Nombre, ciudad]</footer></blockquote>
+      <blockquote class="card">“[Testimonio del alumno 2]”<footer>[Nombre, ciudad]</footer></blockquote>
+      <blockquote class="card">“[Testimonio del alumno 3]”<footer>[Nombre, ciudad]</footer></blockquote>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Preguntas frecuentes</h2>
+    <p class="sub">&nbsp;</p>
+    <details><summary>¿Quién puede usar este descuento?</summary><p>[Por ejemplo: alumnos actuales y antiguos de Trading en Paz.]</p></details>
+    <details><summary>¿Hasta cuándo está disponible?</summary><p>Hasta el 30 de noviembre a las 23:59, o hasta agotar las [N] plazas.</p></details>
+    <details><summary>¿Cómo aplico el descuento?</summary><p>[Pulsa el botón de compra; el precio ya incluye el descuento / introduce el código BLACKFRIDAY al pagar.]</p></details>
+    <details><summary>¿Qué métodos de pago aceptan?</summary><p>[Tarjeta, PayPal, transferencia...]</p></details>
+    <details><summary>¿Necesito experiencia previa?</summary><p>[Tu respuesta.]</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Tu descuento termina pronto</h2>
+    <p class="sub">No vuelve a estar a este precio hasta [el próximo año].</p>
+    <a class="btn cta" href="#oferta">Aprovechar el [X]% de descuento</a>
+  </div>
+</section>
+
+<footer class="site">
+  <div class="wrap">
+    <p class="risk"><strong>Aviso de riesgo:</strong> el trading conlleva un alto riesgo y puede provocar la pérdida de todo el capital invertido. Los resultados pasados no garantizan resultados futuros. El contenido de Trading en Paz es educativo y no constituye asesoramiento financiero.</p>
+    <p>© <span id="year"></span> Trading en Paz · [Email de contacto] · [Enlaces a redes]</p>
+  </div>
+</footer>
+
+<a class="wa" id="walink" href="#" target="_blank" rel="noopener">¿Dudas? WhatsApp</a>
+
+<script>
+  // ===== CONFIG: cambia estos valores =====
+  const CONFIG = {
+    finOferta: "2026-11-30T23:59:59-05:00", // fecha y hora de fin (con tu zona horaria)
+    enlacePago: "https://[TU-ENLACE-DE-PAGO]",  // Hotmart, Stripe, PayPal...
+    whatsapp: "[NUMERO SIN +, ej. 573001234567]"
+  };
+  // ========================================
+
+  document.getElementById("paylink").href = CONFIG.enlacePago;
+  document.getElementById("walink").href =
+    "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent("Hola, tengo una duda sobre la oferta de Black Friday");
+  document.getElementById("year").textContent = new Date().getFullYear();
+
+  const end = new Date(CONFIG.finOferta).getTime();
+  const pad = n => String(n).padStart(2, "0");
+  function tick(){
+    const diff = end - Date.now();
+    if (isNaN(end)) return;
+    if (diff <= 0){
+      ["d","h","m","s"].forEach(id => document.getElementById(id).textContent = "00");
+      document.getElementById("cdnote").textContent = "La oferta de Black Friday ha terminado.";
+      document.getElementById("topbar").textContent = "LA OFERTA DE BLACK FRIDAY HA TERMINADO";
+      document.body.classList.add("ended");
+      return;
+    }
+    document.getElementById("d").textContent = pad(Math.floor(diff / 864e5));
+    document.getElementById("h").textContent = pad(Math.floor(diff / 36e5) % 24);
+    document.getElementById("m").textContent = pad(Math.floor(diff / 6e4) % 60);
+    document.getElementById("s").textContent = pad(Math.floor(diff / 1e3) % 60);
+    setTimeout(tick, 1000);
+  }
+  tick();
+</script>
+</body>
+</html>

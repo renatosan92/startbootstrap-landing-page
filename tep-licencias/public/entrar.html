@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Entrar · Trading en Paz</title>
+  <meta name="description" content="Entra a tu panel de alumno de Trading en Paz con tu correo y tu contraseña.">
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/css/tep.css">
+  <script type="module" src="/js/acceso.js"></script>
+</head>
+<body>
+  <button class="btn btn-sm theme-corner" type="button" data-tema>Tema claro</button>
+  <main class="auth">
+    <div class="auth-card">
+      <header class="auth-head">
+        <a href="/" aria-label="Volver a Trading en Paz"><img class="ram" src="/assets/img/carnero.png" alt="" width="421" height="301"></a>
+        <h1>Entra a tu panel</h1>
+        <p>Tu licencia de AlgoTEP y tus cuentas MT5, en un solo lugar.</p>
+      </header>
+
+      <form class="box" id="form-entrar" novalidate>
+        <div class="field">
+          <label for="correo">Correo</label>
+          <input class="input" id="correo" name="correo" type="email" autocomplete="email" inputmode="email" required autofocus>
+        </div>
+        <div class="field">
+          <label for="contrasena">Contraseña</label>
+          <div class="pass">
+            <input class="input" id="contrasena" name="contrasena" type="password" autocomplete="current-password" required>
+            <button type="button" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="alert bad" id="error" role="alert" hidden></p>
+        <button class="btn btn-gold btn-block" type="submit">Entrar</button>
+      </form>
+
+      <footer class="auth-foot">
+        <p>¿Es tu primera vez? <a href="/crear-cuenta">Crea tu contraseña con tu código de alta</a></p>
+        <p>¿Olvidaste tu contraseña? <a href="https://wa.me/573159160952?text=Hola%2C%20olvid%C3%A9%20mi%20contrase%C3%B1a%20del%20panel" target="_blank" rel="noopener">Pídenos un código nuevo por WhatsApp</a></p>
+      </footer>
+    </div>
+  </main>
+</body>
+</html>

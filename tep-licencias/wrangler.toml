@@ -1,0 +1,33 @@
+# Worker de Trading en Paz (web + panel de licencias + API del EA AlgoTEP).
+name = "tep-web"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# La web y el EA usan el mismo Worker: tradingenpaz.com para el sitio y clave.tradingenpaz.com para el EA.
+routes = [
+  { pattern = "tradingenpaz.com", custom_domain = true },
+  { pattern = "clave.tradingenpaz.com", custom_domain = true },
+]
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "drop-trailing-slash"
+run_worker_first = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tep-db"
+# Pega aquí el database_id que muestra "npx wrangler d1 create tep-db" (paso 3 de la guía).
+database_id = "PEGA_AQUI_EL_ID"
+
+[vars]
+# Equipo de Cloudflare Zero Trust (lo que va antes de .cloudflareaccess.com) y el "Application Audience (AUD) Tag" de la app /admin.
+ACCESS_TEAM = "PEGA_AQUI_EL_EQUIPO"
+ACCESS_AUD = "PEGA_AQUI_EL_AUD"
+# Correos que pueden usar /admin, separados por coma.
+ADMIN_EMAILS = "PEGA_AQUI_TU_CORREO"
+
+# Secretos (no van en este archivo; se crean con "npx wrangler secret put NOMBRE"):
+#   RSA_PRIVATE_KEY  clave privada para firmar los permisos del EA (sale de scripts/generar-claves.mjs)
+#   CLAVES_SECRET    texto aleatorio largo con el que se derivan las claves de licencia
