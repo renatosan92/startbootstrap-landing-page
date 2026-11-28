@@ -1,9 +1,16 @@
-//- Panel del alumno (Mi espacio). El HTML vive en src/panel/mi-espacio.html y se incluye tal cual.
+//- El panel del alumno ahora vive en el Worker de tep-licencias (/panel, con login).
+//- Esta página solo lleva allí a quien tenga guardado el enlace antiguo panel.html.
+//- El diseño anterior sigue en src/panel/mi-espacio.html como referencia.
 doctype html
 html(lang='es')
     head
         meta(charset='utf-8')
-        meta(name='viewport', content='width=device-width, initial-scale=1, viewport-fit=cover')
+        meta(name='viewport', content='width=device-width, initial-scale=1')
+        meta(name='robots', content='noindex')
+        meta(http-equiv='refresh', content='0; url=/panel')
+        title Mi panel · Trading en Paz
         link(rel='icon', type='image/png', href='assets/favicon.png')
-    body(style='margin:0')
-        include ../panel/mi-espacio.html
+        link(href='css/styles.css', rel='stylesheet')
+    body
+        main.container.py-5.text-center
+            p Tu panel se abre en #[a(href='/panel') tradingenpaz.com/panel].

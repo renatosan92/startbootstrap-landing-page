@@ -88,7 +88,9 @@ body {
 .tep-peek { background: $tep-panel; border: 1px solid $tep-gold-edge; border-radius: 16px; padding: 22px; }
 .tep-peek-row { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-top: 1px solid $tep-line; font-size: 14px; span { color: $tep-muted; } }
 .tep-mono { font-variant-numeric: tabular-nums; }
-.tep-bar { height: 6px; border-radius: 99px; background: $tep-panel-2; overflow: hidden; margin-bottom: 4px; i { display: block; height: 100%; background: $gold-grad; } }
+// Barra de uso del ejemplo del panel (antes también se llamaba .tep-bar y aplastaba la barra superior a 6 px).
+.tep-meter { height: 6px; border-radius: 99px; background: $tep-panel-2; overflow: hidden; margin-bottom: 4px; i { display: block; width: 50%; height: 100%; background: $gold-grad; } }
+.tep-ok { color: $tep-ok; }
 .tep-demo { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #f0b35a; border: 1px dashed #f0b35a; border-radius: 4px; padding: 2px 6px; margin-left: 4px; }
 
 // Preguntas
