@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Administración · Trading en Paz</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/css/tep.css">
+  <script type="module" src="/js/admin.js"></script>
+</head>
+<body>
+  <div class="main">
+    <header class="topbar">
+      <a class="brand admin-brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Administración de licencias</small></span></a>
+      <div class="topbar-actions"><button class="btn btn-sm" type="button" data-tema>Tema claro</button></div>
+    </header>
+
+    <main class="content admin">
+      <p class="alert bad" id="sin-acceso" role="alert" hidden>No tienes acceso. Entra a esta página a través de Cloudflare Access con un correo de administrador.</p>
+
+      <div class="grid">
+        <section class="box c5" aria-labelledby="t-alta">
+          <header><div><h2 id="t-alta">Dar de alta un alumno</h2><p>Recibe un código de alta para crear su contraseña.</p></div></header>
+          <form class="form-grid" id="form-alta" novalidate>
+            <div class="field"><label for="a-correo">Correo</label><input class="input" id="a-correo" name="correo" type="email" required></div>
+            <div class="field"><label for="a-nombre">Nombre</label><input class="input" id="a-nombre" name="nombre" type="text"></div>
+            <div class="field"><label for="a-plan">Plan</label>
+              <select class="input" id="a-plan" name="plan"><option value="ELITE">ELITE (1 cuenta)</option><option value="GOAT">GOAT (2 cuentas)</option><option value="INTERNO">Interno (sin límite práctico)</option></select>
+            </div>
+            <p class="alert bad" id="error-alta" role="alert" hidden></p>
+            <button class="btn btn-gold" type="submit">Dar de alta</button>
+          </form>
+        </section>
+
+        <section class="box c7" aria-labelledby="t-lote">
+          <header><div><h2 id="t-lote">Alta por lista</h2><p>Una línea por alumno: correo, nombre, plan.</p></div></header>
+          <form class="form-grid" id="form-lote" novalidate>
+            <label class="sr" for="lote">Lista de alumnos</label>
+            <textarea class="input" id="lote" name="texto" placeholder="ana@correo.com, Ana Pérez, ELITE&#10;luis@correo.com, Luis Gómez, GOAT"></textarea>
+            <button class="btn btn-gold" type="submit">Dar de alta la lista</button>
+          </form>
+          <div id="resultado-lote" hidden>
+            <p class="muted">Envía a cada alumno su código de alta y el enlace <span class="mono">tradingenpaz.com/crear-cuenta</span>.</p>
+            <div class="codes" id="codigos"></div>
+            <button class="btn btn-sm" type="button" id="copiar-codigos">Copiar todos</button>
+          </div>
+        </section>
+
+        <section class="box c12" aria-labelledby="t-alumnos">
+          <header>
+            <div><h2 id="t-alumnos">Alumnos</h2><p id="total"></p></div>
+            <label class="sr" for="buscar">Buscar</label>
+            <input class="input admin-search" id="buscar" type="search" placeholder="Buscar por correo o nombre">
+          </header>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Alumno</th><th>Plan</th><th>Estado</th><th>Cuentas</th><th>Contraseña</th></tr></thead>
+              <tbody id="filas"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="detalle" aria-labelledby="d-titulo" class="admin-dialog">
+    <header class="d-head"><div><h2 id="d-titulo"></h2><p class="muted" id="d-sub"></p></div><button class="btn btn-sm" type="button" id="d-cerrar">Cerrar</button></header>
+    <dl class="kv" id="d-datos"></dl>
+    <div class="row-actions" id="d-acciones"></div>
+    <p class="alert ok" id="d-codigo" hidden></p>
+    <h3 class="label">Cuentas MT5</h3>
+    <div class="slots" id="d-cuentas"></div>
+    <h3 class="label">Últimos eventos</h3>
+    <div class="codes" id="d-eventos"></div>
+  </dialog>
+</body>
+</html>

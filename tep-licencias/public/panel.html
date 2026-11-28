@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi panel · Trading en Paz</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/css/tep.css">
+  <script type="module" src="/js/panel.js"></script>
+</head>
+<body>
+  <div class="app">
+    <aside class="side">
+      <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Mi panel</small></span></a>
+      <nav aria-label="Secciones">
+        <h4>AlgoTEP</h4>
+        <a href="#licencia" data-ir="licencia">Mi licencia</a>
+        <a href="#instalar" data-ir="instalar">Cómo activarlo</a>
+        <h4>Cuenta</h4>
+        <a href="#cuenta" data-ir="cuenta">Mi cuenta y seguridad</a>
+      </nav>
+      <div class="me">
+        <b id="side-nombre">…</b>
+        <span id="side-correo"></span>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b></span></a>
+        <div class="topbar-actions">
+          <button class="btn btn-sm" type="button" data-tema>Tema claro</button>
+          <button class="btn btn-sm" type="button" id="salir">Salir</button>
+        </div>
+      </header>
+      <nav class="tabs" aria-label="Secciones">
+        <a href="#licencia" data-ir="licencia">Mi licencia</a>
+        <a href="#instalar" data-ir="instalar">Cómo activarlo</a>
+        <a href="#cuenta" data-ir="cuenta">Mi cuenta</a>
+      </nav>
+
+      <main class="content" id="contenido">
+        <p class="skeleton" id="cargando">Cargando tu panel…</p>
+
+        <!-- Mi licencia -->
+        <section data-vista="licencia" hidden>
+          <div class="grid">
+            <div class="hello c12">
+              <div>
+                <h1 id="hola">Hola</h1>
+                <p>Tu licencia de AlgoTEP y las cuentas MT5 donde está activa.</p>
+              </div>
+              <div class="hello-tags"><span id="placa" class="plate"></span><span id="estado" class="tag"></span></div>
+            </div>
+
+            <div class="notice warn c12" id="aviso-pausa" role="status" hidden>
+              <div><b>Tu licencia está pausada.</b> AlgoTEP no abre operaciones nuevas, pero sigue gestionando las que ya tengas abiertas. Si crees que es un error, <a href="https://wa.me/573159160952?text=Hola%2C%20mi%20licencia%20aparece%20pausada" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</div>
+            </div>
+
+            <section class="box gold c7" aria-labelledby="t-clave">
+              <header><div><h2 id="t-clave">Tu clave de licencia</h2><p>Pégala en AlgoTEP junto con tu correo.</p></div></header>
+              <div class="keyrow">
+                <span class="key" id="clave">••••-••••-••••-••••</span>
+                <button class="btn" type="button" id="ver-clave" aria-pressed="false">Mostrar</button>
+                <button class="btn btn-gold" type="button" id="copiar-clave">Copiar clave</button>
+              </div>
+              <dl class="kv">
+                <dt>Correo de la licencia</dt>
+                <dd><span id="correo-licencia"></span> <button class="btn btn-sm" type="button" id="copiar-correo">Copiar</button></dd>
+                <dt>Plan</dt>
+                <dd id="plan-texto"></dd>
+              </dl>
+              <p class="hint">No compartas tu clave. Si alguien más la usa, ocupará tus cuentas y tendrás que pedirnos una nueva.</p>
+            </section>
+
+            <section class="box c5" aria-labelledby="t-uso">
+              <header><div><h2 id="t-uso">Cuentas en uso</h2><p id="uso-texto"></p></div></header>
+              <div class="meter" aria-hidden="true"><i id="uso-barra"></i></div>
+              <p class="muted" id="cambios-texto"></p>
+              <a class="btn btn-sm" href="#instalar" data-ir="instalar">Cómo activar AlgoTEP</a>
+            </section>
+
+            <section class="box c12" aria-labelledby="t-cuentas">
+              <header>
+                <div><h2 id="t-cuentas">Tus cuentas MT5</h2><p>Una cuenta ocupa una plaza desde que AlgoTEP se activa en ella. Libera una para usar AlgoTEP en otra.</p></div>
+              </header>
+              <div class="slots" id="cuentas"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Cómo activarlo -->
+        <section data-vista="instalar" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Cómo activar AlgoTEP</h1><p>Hazlo una vez por cada terminal de MetaTrader 5.</p></div></div>
+            <section class="box c12" aria-labelledby="t-pasos">
+              <h2 id="t-pasos" class="sr">Pasos</h2>
+              <ol class="steps">
+                <li><div><b>Permite la conexión con el servidor de licencias</b><span>En MT5: Herramientas → Opciones → Asesores Expertos. Activa «Permitir WebRequest para las URL de la lista» y añade esta dirección:</span><br>
+                  <span class="inline-copy"><span>https://clave.tradingenpaz.com</span><button class="btn btn-sm" type="button" data-copiar="https://clave.tradingenpaz.com">Copiar</button></span></div></li>
+                <li><div><b>Arrastra AlgoTEP al gráfico de XAUUSD</b><span>En la pestaña «Parámetros de entrada», pega tu clave en «LicenseKey» y tu correo en «EmailRegistrado».</span><br>
+                  <span class="inline-copy"><span id="paso-clave">TEP-••••-••••-••••-••••</span><button class="btn btn-sm" type="button" id="copiar-clave-2">Copiar clave</button></span></div></li>
+                <li><div><b>Activa el trading algorítmico</b><span>Pulsa «Algo Trading» en la barra de MT5. En el panel del EA verás «Licencia activa» en menos de un minuto, y la cuenta aparecerá aquí en «Tus cuentas MT5».</span></div></li>
+              </ol>
+            </section>
+            <section class="box c12" aria-labelledby="t-problemas">
+              <header><div><h2 id="t-problemas">Si algo no funciona</h2></div></header>
+              <dl class="kv">
+                <dt>«La clave o el correo no son correctos»</dt><dd>Cópialos de nuevo desde «Mi licencia», sin espacios.</dd>
+                <dt>«Tu plan permite N cuenta(s)»</dt><dd>Ya usas todas tus plazas. Libera una en «Tus cuentas MT5».</dd>
+                <dt>«Sin señal» o error de WebRequest</dt><dd>Revisa el paso 1: la dirección tiene que estar escrita exactamente igual.</dd>
+                <dt>Otra cosa</dt><dd><a href="https://wa.me/573159160952?text=Hola%2C%20necesito%20ayuda%20con%20AlgoTEP" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> con una captura del panel del EA.</dd>
+              </dl>
+            </section>
+          </div>
+        </section>
+
+        <!-- Mi cuenta -->
+        <section data-vista="cuenta" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Mi cuenta y seguridad</h1><p id="cuenta-correo"></p></div></div>
+            <section class="box c6" aria-labelledby="t-pass">
+              <header><div><h2 id="t-pass">Cambiar contraseña</h2><p>Se cerrará la sesión en tus otros equipos.</p></div></header>
+              <form class="form-grid" id="form-pass" novalidate>
+                <div class="field">
+                  <label for="actual">Contraseña actual</label>
+                  <div class="pass"><input class="input" id="actual" name="actual" type="password" autocomplete="current-password" required><button type="button" aria-pressed="false">Mostrar</button></div>
+                </div>
+                <div class="field">
+                  <label for="nueva">Contraseña nueva</label>
+                  <div class="pass"><input class="input" id="nueva" name="nueva" type="password" autocomplete="new-password" minlength="10" required><button type="button" aria-pressed="false">Mostrar</button></div>
+                  <p class="hint">Al menos 10 caracteres.</p>
+                </div>
+                <p class="alert bad" id="error-pass" role="alert" hidden></p>
+                <button class="btn btn-gold" type="submit">Guardar contraseña</button>
+              </form>
+            </section>
+            <section class="box c6" aria-labelledby="t-sesiones">
+              <header><div><h2 id="t-sesiones">Sesiones</h2><p>Si entraste desde un equipo que no es tuyo, cierra la sesión allí desde aquí.</p></div></header>
+              <div class="row-actions">
+                <button class="btn" type="button" id="cerrar-otras">Cerrar sesión en otros equipos</button>
+                <button class="btn btn-bad" type="button" id="salir-2">Salir de este equipo</button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="confirmar" aria-labelledby="confirmar-t">
+    <h2 id="confirmar-t">¿Liberar esta cuenta?</h2>
+    <p id="confirmar-p"></p>
+    <div class="row-actions">
+      <button class="btn" type="button" value="no" id="confirmar-no">Cancelar</button>
+      <button class="btn btn-gold" type="button" value="si" id="confirmar-si">Sí, liberar</button>
+    </div>
+  </dialog>
+</body>
+</html>
