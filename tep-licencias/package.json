@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "claves": "node scripts/generar-claves.mjs",
+    "portada": "node scripts/copiar-portada.mjs",
     "db:crear": "wrangler d1 execute tep-db --remote --file=schema.sql",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

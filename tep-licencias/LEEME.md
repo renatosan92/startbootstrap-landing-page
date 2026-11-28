@@ -27,6 +27,6 @@ Sigue la guía paso a paso. Resumen:
 ## Carpetas
 
 - `src/`: servidor (login, licencias, API del EA, administración).
-- `public/`: páginas. `css/styles.css` es la hoja original de la portada, sin cambios.
+- `public/`: páginas. La portada (`index.html` y `css/styles.css`) sale de la landing: cambia `src/` en la raíz del repo, corre `npm run build` allí y luego `npm run portada` aquí.
 - `schema.sql`: tablas de D1.
 - `test/`: pruebas y servidor local.
