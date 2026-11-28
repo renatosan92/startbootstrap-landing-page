@@ -4,7 +4,7 @@ import { ahora, base64, hmacHex } from './util.js';
 
 export const PLANES = {
   ELITE: { nombre: 'ELITE', cuentas: 1 },
-  GOAT: { nombre: 'GOAT', cuentas: 2 },
+  GOAT: { nombre: 'GOAT', cuentas: 1 },
   INTERNO: { nombre: 'Interno', cuentas: 50 },
 };
 

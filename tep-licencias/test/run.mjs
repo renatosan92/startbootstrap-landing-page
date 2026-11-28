@@ -4,6 +4,7 @@
 import { createVerify } from 'node:crypto';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
+import { PLANES } from '../src/licencias.js';
 import { crearEntorno } from './entorno.mjs';
 
 const { env, rsa, jwt } = crearEntorno();
@@ -113,6 +114,11 @@ await prueba('el EA se activa y el permiso firmado se verifica con la clave púb
 await prueba('ELITE no puede activar una segunda cuenta', async () => {
   const r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave, login: '999' } });
   assert.equal(r.data.codigo, 'MAX_CUENTAS');
+});
+
+await prueba('ELITE y GOAT permiten 1 cuenta MT5', async () => {
+  assert.equal(PLANES.ELITE.cuentas, 1);
+  assert.equal(PLANES.GOAT.cuentas, 1);
 });
 
 await prueba('renovar devuelve un permiso nuevo; la otra terminal pierde la sesión', async () => {

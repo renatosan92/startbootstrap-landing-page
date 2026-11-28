@@ -7,7 +7,7 @@ Un solo Worker de Cloudflare (`tep-web`) sirve la portada, el login con correo y
 Necesitas Node 22.
 
 ```
-npm test                                         # 16 pruebas
+npm test                                         # 17 pruebas
 node --experimental-sqlite test/local.mjs        # abre http://localhost:8787
 ```
 
