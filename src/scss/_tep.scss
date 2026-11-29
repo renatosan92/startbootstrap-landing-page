@@ -103,7 +103,6 @@ body {
 }
 
 // Pie y WhatsApp
-.tep-foot { padding: 30px 0 96px; color: $tep-faint; font-size: 13px; border-top: 1px solid $tep-line; a { color: $tep-muted; } }
 .tep-wa { position: fixed; right: calc(16px + env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 50; background: #25d366; color: #05301a; font-weight: 800; text-decoration: none; border-radius: 999px; padding: 12px 18px; box-shadow: 0 6px 20px rgba(0, 0, 0, .35); font-size: 14px; &:hover { color: #05301a; } }
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
