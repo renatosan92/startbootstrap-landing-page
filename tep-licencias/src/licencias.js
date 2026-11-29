@@ -8,7 +8,7 @@ export const PLANES = {
   INTERNO: { nombre: 'Interno', cuentas: 50 },
 };
 
-export const CAMBIOS_POR_MES = 3;
+export const CAMBIOS_POR_MES = 2;
 export const VALIDEZ_PERMISO = 3600;
 export const VERSION_MINIMA_EA = '1.06';
 
