@@ -17,7 +17,7 @@ const DESCARGAS = {
     { archivo: '../wrangler.toml', nombre: 'malo', tipo: 'set' },
   ]),
   '/descargas/AlgoTEP.ex5': 'EX5-BINARIO',
-  '/descargas/AlgoTEP_M5_FONDEO_01.set': '; AlgoTEP M5 Fondeo 01\r\nLicenseKey=\r\nEmailRegistrado=\r\nPerfil=1\r\n',
+  '/descargas/AlgoTEP_M5_FONDEO_01.set': '; AlgoTEP M5 Fondeo 01\r\nPerfil=1\r\n',
   '/descargas/oculto.set': 'LicenseKey=\r\n',
 };
 const assetsReales = env.ASSETS;
@@ -168,7 +168,7 @@ await prueba('una sesión vencida pide activar de nuevo (VENCIDA), distinta de o
   assert.equal(v.data.codigo, 'VENCIDA');
 });
 
-await prueba('descargas: solo con sesión, solo lo listado y el SET sale con la clave y el correo', async () => {
+await prueba('descargas: solo con sesión y solo lo listado; el SET sale tal cual', async () => {
   const sinSesion = await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP.ex5`), env);
   assert.equal(sinSesion.status, 401);
   const lista = await llamar('/api/descargas');
@@ -178,8 +178,7 @@ await prueba('descargas: solo con sesión, solo lo listado y el SET sale con la 
   assert.match(ex5.headers.get('content-disposition'), /attachment; filename="AlgoTEP.ex5"/);
   assert.equal(await ex5.text(), 'EX5-BINARIO');
   const set = await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP_M5_FONDEO_01.set`, { headers: { cookie } }), env);
-  const texto = await set.text();
-  assert.ok(texto.includes(`LicenseKey=${clave}\r\n`) && texto.includes('EmailRegistrado=ana@tep.test\r\n') && texto.includes('Perfil=1'));
+  assert.equal(await set.text(), DESCARGAS['/descargas/AlgoTEP_M5_FONDEO_01.set']);
   const oculto = await worker.fetch(new Request(`${ORIGEN}/descargas/oculto.set`, { headers: { cookie } }), env);
   assert.equal(oculto.status, 404, 'un archivo fuera de la lista no se sirve');
 });
@@ -192,6 +191,8 @@ await prueba('pausar la licencia corta el EA; reactivar lo devuelve', async () =
   assert.equal(r.data.codigo, 'PAUSADA');
   assert.equal((await llamar('/api/yo')).data.licencia.estado, 'pausada');
   assert.equal((await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP.ex5`, { headers: { cookie } }), env)).status, 403);
+  assert.equal((await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP_M5_FONDEO_01.set`, { headers: { cookie } }), env)).status, 200, 'los SET no dependen de la licencia');
+  assert.deepEqual((await llamar('/api/descargas')).data.descargas.map((d) => d.archivo), ['AlgoTEP_M5_FONDEO_01.set']);
   await llamar(`/api/admin/alumnos/${alumnoId}/reactivar`, { metodo: 'POST', admin: ADMIN, body: {} });
   r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
   assert.equal(r.status, 200);

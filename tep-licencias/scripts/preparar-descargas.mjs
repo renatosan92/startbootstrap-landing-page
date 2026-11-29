@@ -22,13 +22,10 @@ const destino = 'public/descargas';
 rmSync(destino, { recursive: true, force: true });
 mkdirSync(destino, { recursive: true });
 
-// Los SET salen sin clave ni correo: el servidor pone los del alumno al descargarlos.
+// Los SET no llevan licencia: se quitan LicenseKey, EmailRegistrado y el aviso de autorizar el servidor de licencias,
+// así sirven con cualquier bot y cargarlos no borra la clave que el alumno ya puso en AlgoTEP.
 function limpiarSet(texto) {
-  let t = texto.replace(/licencias\.tradingenpaz\.com/g, 'clave.tradingenpaz.com');
-  t = t.replace(/^LicenseKey=.*$/m, 'LicenseKey=').replace(/^EmailRegistrado=.*$/m, 'EmailRegistrado=');
-  if (!/^LicenseKey=/m.test(t)) t = `LicenseKey=\r\n${t}`;
-  if (!/^EmailRegistrado=/m.test(t)) t = t.replace(/^LicenseKey=.*$/m, (l) => `${l}\r\nEmailRegistrado=`);
-  return t;
+  return texto.replace(/^(LicenseKey=|EmailRegistrado=|; Antes de activar: autorice ).*(\r?\n|$)/gm, '');
 }
 
 const PERFILES = { CONSERVADOR: 'Conservador', AGRESIVO: 'Agresivo', FONDEO: 'Fondeo' };

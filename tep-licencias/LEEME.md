@@ -36,7 +36,7 @@ Sigue la guía paso a paso. Resumen:
 
 ## Descargas
 
-`npm run descargas -- <carpeta Metatrader>` copia `build/AlgoTEP.ex5` y `setfiles/AlgoTEP_*.set` a `public/descargas/` (no va a Git) y escribe `lista.json`. El servidor solo los entrega con sesión y licencia activa, y cada SET sale con la clave y el correo del alumno ya puestos.
+`npm run descargas -- <carpeta Metatrader>` copia `build/AlgoTEP.ex5` y `setfiles/AlgoTEP_*.set` a `public/descargas/` (no va a Git) y escribe `lista.json`. Los SET salen sin `LicenseKey` ni `EmailRegistrado`, así sirven con cualquier bot y cargarlos no borra la clave. El servidor entrega los SET a cualquier alumno con sesión y AlgoTEP solo con la licencia activa.
 
 ## Carpetas
 
