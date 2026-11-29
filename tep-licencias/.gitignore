@@ -2,3 +2,4 @@ node_modules/
 claves/
 .wrangler/
 .dev.vars
+public/descargas/

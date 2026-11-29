@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "claves": "node scripts/generar-claves.mjs",
+    "clave-ea": "node scripts/clave-ea.mjs",
     "portada": "node scripts/copiar-portada.mjs",
+    "descargas": "node scripts/preparar-descargas.mjs",
     "db:crear": "wrangler d1 execute tep-db --remote --file=schema.sql",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --experimental-sqlite test/run.mjs"
+    "test": "node --experimental-sqlite test/run.mjs",
+    "test:ea": "node test/ea-rsa.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.20.0"
