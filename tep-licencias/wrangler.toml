@@ -27,7 +27,16 @@ ACCESS_TEAM = "PEGA_AQUI_EL_EQUIPO"
 ACCESS_AUD = "PEGA_AQUI_EL_AUD"
 # Correos que pueden usar /admin, separados por coma.
 ADMIN_EMAILS = "PEGA_AQUI_TU_CORREO"
+# Remitente de los correos de confirmación y recuperación (dominio verificado en Resend).
+CORREO_REMITENTE = "Trading en Paz <hola@tradingenpaz.com>"
+# Opcional: dirección pública del sitio para los enlaces de los correos. Vacío: la del dominio que recibió la petición.
+# SITIO_URL = "https://tradingenpaz.com"
 
 # Secretos (no van en este archivo; se crean con "npx wrangler secret put NOMBRE"):
 #   RSA_PRIVATE_KEY  clave privada para firmar los permisos del EA (sale de scripts/generar-claves.mjs)
 #   CLAVES_SECRET    texto aleatorio largo con el que se derivan las claves de licencia
+#   RESEND_API_KEY   clave de Resend para enviar los correos
+
+# Revisión de vencimientos programada (apagada: requiere aprobar el costo).
+# [triggers]
+# crons = ["*/15 * * * *"]
