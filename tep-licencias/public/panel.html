@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Mi panel · Trading en Paz</title>
+  <title>Mi espacio · Trading en Paz</title>
   <link rel="icon" type="image/png" href="/assets/favicon.png">
   <link rel="stylesheet" href="/css/tep.css">
   <script type="module" src="/js/panel.js"></script>
@@ -11,24 +11,41 @@
 <body>
   <div class="app">
     <aside class="side">
-      <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Mi panel</small></span></a>
+      <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Mi espacio</small></span></a>
       <nav aria-label="Secciones">
+        <h4>Panel principal</h4>
+        <span class="soon">Inicio <span class="tag dev">Pronto</span></span>
+        <span class="soon">Mis productos <span class="tag dev">Pronto</span></span>
+        <span class="soon">Membresía <span class="tag dev">Pronto</span></span>
         <h4>AlgoTEP</h4>
         <a href="#licencia" data-ir="licencia">Mi licencia</a>
         <a href="#instalar" data-ir="instalar">Cómo activarlo</a>
-        <h4>Cuenta</h4>
-        <a href="#cuenta" data-ir="cuenta">Mi cuenta y seguridad</a>
+        <a href="#descargas" data-ir="descargas">Descargas</a>
+        <h4>Cuentas</h4>
+        <span class="soon">Portafolio <span class="tag dev">Pronto</span></span>
+        <h4>Copiador</h4>
+        <span class="soon">Futuros <span class="tag dev">Pronto</span></span>
+        <span class="soon">CFDs <span class="tag dev">Pronto</span></span>
+        <h4>Recursos</h4>
+        <span class="soon">Backtesting <span class="tag dev">Pronto</span></span>
+        <span class="soon">Tutoriales <span class="tag dev">Pronto</span></span>
+        <span class="soon">Calendario económico <span class="tag dev">Pronto</span></span>
+        <span class="soon">University <span class="tag dev">Pronto</span></span>
       </nav>
       <div class="me">
         <b id="side-nombre">…</b>
         <span id="side-correo"></span>
+        <a href="#cuenta" data-ir="cuenta">Mi cuenta y seguridad</a>
+        <button type="button" class="me-link" id="salir-3">Cerrar sesión</button>
       </div>
     </aside>
 
     <div class="main">
       <header class="topbar">
         <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b></span></a>
+        <p class="crumb">Mi espacio / <b id="crumb">Mi licencia</b></p>
         <div class="topbar-actions">
+          <div class="lang" role="group" aria-label="Idioma"><button type="button" data-idioma="es" aria-pressed="true">ES</button><button type="button" data-idioma="en" aria-pressed="false">EN</button><button type="button" data-idioma="pt" aria-pressed="false">PT</button></div>
           <button class="btn btn-sm" type="button" data-tema>Tema claro</button>
           <button class="btn btn-sm" type="button" id="salir">Salir</button>
         </div>
@@ -36,6 +53,7 @@
       <nav class="tabs" aria-label="Secciones">
         <a href="#licencia" data-ir="licencia">Mi licencia</a>
         <a href="#instalar" data-ir="instalar">Cómo activarlo</a>
+        <a href="#descargas" data-ir="descargas">Descargas</a>
         <a href="#cuenta" data-ir="cuenta">Mi cuenta</a>
       </nav>
 
@@ -98,7 +116,7 @@
               <ol class="steps">
                 <li><div><b>Permite la conexión con el servidor de licencias</b><span>En MT5: Herramientas → Opciones → Asesores Expertos. Activa «Permitir WebRequest para las URL de la lista» y añade esta dirección:</span><br>
                   <span class="inline-copy"><span>https://clave.tradingenpaz.com</span><button class="btn btn-sm" type="button" data-copiar="https://clave.tradingenpaz.com">Copiar</button></span></div></li>
-                <li><div><b>Arrastra AlgoTEP al gráfico de XAUUSD</b><span>En la pestaña «Parámetros de entrada», pega tu clave en «LicenseKey» y tu correo en «EmailRegistrado».</span><br>
+                <li><div><b>Arrastra AlgoTEP al gráfico de XAUUSD</b><span>En la pestaña «Parámetros de entrada», pega tu clave en «LicenseKey» y tu correo en «EmailRegistrado». Si cargas un SET de «Descargas», ya los trae puestos.</span><br>
                   <span class="inline-copy"><span id="paso-clave">TEP-••••-••••-••••-••••</span><button class="btn btn-sm" type="button" id="copiar-clave-2">Copiar clave</button></span></div></li>
                 <li><div><b>Activa el trading algorítmico</b><span>Pulsa «Algo Trading» en la barra de MT5. En el panel del EA verás «Licencia activa» en menos de un minuto, y la cuenta aparecerá aquí en «Tus cuentas MT5».</span></div></li>
               </ol>
@@ -108,10 +126,33 @@
               <dl class="kv">
                 <dt>«La clave o el correo no son correctos»</dt><dd>Cópialos de nuevo desde «Mi licencia», sin espacios.</dd>
                 <dt>«Tu plan permite N cuenta(s)»</dt><dd>Ya usas todas tus plazas. Libera una en «Tus cuentas MT5».</dd>
-                <dt>«Sin señal» o error de WebRequest</dt><dd>Revisa el paso 1: la dirección tiene que estar escrita exactamente igual.</dd>
+                <dt>«PERMITE WEBREQUEST» o «SIN CONEXION»</dt><dd>Revisa el paso 1: la dirección tiene que estar escrita exactamente igual.</dd>
+                <dt>«Esta cuenta se abrió en otra terminal»</dt><dd>AlgoTEP solo opera en una terminal por cuenta. Para usarla en esta, quita AlgoTEP del gráfico y vuelve a ponerlo.</dd>
+                <dt>«PERMISO VENCIDO (REVISA LA HORA DEL PC)»</dt><dd>Pon la fecha y la hora de Windows en automático y espera un minuto.</dd>
                 <dt>Otra cosa</dt><dd><a href="https://wa.me/573159160952?text=Hola%2C%20necesito%20ayuda%20con%20AlgoTEP" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> con una captura del panel del EA.</dd>
               </dl>
             </section>
+          </div>
+        </section>
+
+        <!-- Descargas -->
+        <section data-vista="descargas" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Descargas</h1><p>AlgoTEP y los SET files para XAUUSD. Descarga siempre la última versión desde aquí.</p></div></div>
+            <div class="notice warn c12" id="descargas-pausa" role="status" hidden>
+              <div><b>Tu licencia está pausada.</b> Las descargas vuelven cuando se reactive.</div>
+            </div>
+            <section class="box gold c12" aria-labelledby="t-ea" id="caja-ea" hidden>
+              <header>
+                <div><h2 id="t-ea">AlgoTEP para MetaTrader 5</h2><p>Copia el archivo en MT5: Archivo → Abrir carpeta de datos → MQL5 → Experts. Luego reinicia MT5.</p></div>
+                <a class="btn btn-gold" id="bajar-ea" href="#" download>Descargar AlgoTEP</a>
+              </header>
+            </section>
+            <section class="box c12" aria-labelledby="t-sets" id="caja-sets" hidden>
+              <header><div><h2 id="t-sets">SET files</h2><p>Cada SET ya lleva tu clave y tu correo. En AlgoTEP, pestaña «Parámetros de entrada», pulsa «Cargar» y elige el archivo.</p></div></header>
+              <div class="sets" id="sets"></div>
+            </section>
+            <p class="skeleton c12" id="sin-descargas" hidden>Todavía no hay archivos para descargar.</p>
           </div>
         </section>
 
