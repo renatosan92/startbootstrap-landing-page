@@ -68,7 +68,7 @@ Eliminar un alumno no borra filas: la cuenta pasa a ELIMINADA, se anonimizan cor
 
 ## Descargas
 
-`npm run descargas -- <carpeta Metatrader>` copia `build/AlgoTEP.ex5` y `setfiles/AlgoTEP_*.set` a `public/descargas/` (no va a Git) y escribe `lista.json`. El servidor solo los entrega con sesión y licencia de AlgoTEP activa, y cada SET sale con la clave y el correo del alumno ya puestos.
+`npm run descargas -- <carpeta Metatrader>` copia `build/AlgoTEP.ex5` y `setfiles/AlgoTEP_*.set` a `public/descargas/` (no va a Git) y escribe `lista.json`. Los SET salen sin `LicenseKey` ni `EmailRegistrado`, así sirven con cualquier bot y cargarlos no borra la clave. El servidor entrega los SET a cualquier alumno con sesión, aunque su licencia esté pausada o vencida, y AlgoTEP solo con la licencia de AlgoTEP activa.
 
 ## Carpetas
 
