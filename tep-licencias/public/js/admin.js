@@ -102,9 +102,10 @@ function pintarDetalle({ alumno: a, eventos }) {
     class: `btn btn-sm${extra.peligro ? ' btn-bad' : ''}`, type: 'button',
     onclick: async (e) => {
       if (confirmar && !window.confirm(confirmar)) return;
-      ocupado(e.currentTarget, true, '…');
+      const boton = e.currentTarget;   // después del await, e.currentTarget ya es null
+      ocupado(boton, true, '…');
       const r = await api(`/api/admin/alumnos/${a.id}/${ruta}`, { metodo: 'POST', body: extra.body ?? {} });
-      ocupado(e.currentTarget, false);
+      ocupado(boton, false);
       if (!r.ok) return aviso(r.mensaje);
       if (r.codigo) {
         const res = await api(`/api/admin/alumnos/${a.id}`);

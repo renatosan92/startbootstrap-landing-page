@@ -3,6 +3,7 @@
 
 import { generateKeyPairSync, randomBytes } from 'node:crypto';
 import { mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { mqhDeClavePublica } from './clave-ea.mjs';
 
 if (existsSync('claves/privada.pem')) {
   console.error('Ya existe claves/privada.pem. Bórrala a mano solo si de verdad quieres cambiar las claves (el EA dejaría de aceptar permisos hasta actualizarlo).');
@@ -20,8 +21,9 @@ mkdirSync('claves', { recursive: true });
 writeFileSync('claves/privada.pem', privateKey);
 writeFileSync('claves/publica.pem', publicKey);
 writeFileSync('claves/claves-secret.txt', randomBytes(32).toString('hex'));
+writeFileSync('claves/AlgoTEP_ClavePublica.mqh', mqhDeClavePublica(publicKey));
 
 console.log('Listo. Ahora ejecuta:');
 console.log('  npx wrangler secret put RSA_PRIVATE_KEY   (pega el contenido de claves/privada.pem)');
 console.log('  npx wrangler secret put CLAVES_SECRET     (pega el contenido de claves/claves-secret.txt)');
-console.log('La clave pública (claves/publica.pem) es la que va dentro del EA.');
+console.log('La clave pública va dentro del EA: copia claves/AlgoTEP_ClavePublica.mqh junto a AlgoTEP.mq5 y compila.');

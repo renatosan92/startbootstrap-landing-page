@@ -4,6 +4,7 @@
 import { cambiarContrasena, cerrarOtrasSesiones, alumnoDeSesion, entrar, registro, salir } from './auth.js';
 import { activar, liberar, renovar } from './ea.js';
 import { rutaAdmin } from './admin.js';
+import { descargar, listaDescargas } from './descargas.js';
 import { liberarCuenta, resumenLicencia } from './licencias.js';
 import { error, json, leerJson, registrarEvento } from './util.js';
 
@@ -43,6 +44,7 @@ async function api(request, env, url) {
   if (!alumno) return error(401, 'SESION', 'Tu sesión terminó. Vuelve a entrar.');
 
   if (ruta === '/api/yo' && metodo === 'GET') return json({ ok: true, licencia: await resumenLicencia(env, alumno) });
+  if (ruta === '/api/descargas' && metodo === 'GET') return listaDescargas(request, env, alumno);
   if (ruta === '/api/contrasena' && metodo === 'POST') return cambiarContrasena(request, env, alumno);
   if (ruta === '/api/cerrar-otras' && metodo === 'POST') return cerrarOtrasSesiones(request, env, alumno);
   if (ruta === '/api/licencia/liberar' && metodo === 'POST') {
@@ -70,6 +72,11 @@ export default {
     try {
       if (url.pathname.startsWith('/v1/')) return await ea(request, env, url);
       if (url.pathname.startsWith('/api/')) return await api(request, env, url);
+      if (url.pathname.startsWith('/descargas/')) {
+        const alumno = await alumnoDeSesion(request, env);
+        if (!alumno) return error(401, 'SESION', 'Tu sesión terminó. Vuelve a entrar.');
+        return await descargar(request, env, alumno, url.pathname.slice('/descargas/'.length));
+      }
 
       // El panel solo se sirve con sesión; entrar y crear cuenta llevan al panel si ya la hay.
       const pagina = url.pathname.replace(/\.html$/, '').replace(/\/$/, '');

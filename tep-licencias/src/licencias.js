@@ -4,11 +4,11 @@ import { ahora, base64, hmacHex } from './util.js';
 
 export const PLANES = {
   ELITE: { nombre: 'ELITE', cuentas: 1 },
-  GOAT: { nombre: 'GOAT', cuentas: 2 },
+  GOAT: { nombre: 'GOAT', cuentas: 1 },
   INTERNO: { nombre: 'Interno', cuentas: 50 },
 };
 
-export const CAMBIOS_POR_MES = 3;
+export const CAMBIOS_POR_MES = 2;
 export const VALIDEZ_PERMISO = 3600;
 export const VERSION_MINIMA_EA = '1.06';
 

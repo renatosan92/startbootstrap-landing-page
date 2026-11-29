@@ -4,9 +4,28 @@
 import { createVerify } from 'node:crypto';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
+import { PLANES } from '../src/licencias.js';
 import { crearEntorno } from './entorno.mjs';
 
 const { env, rsa, jwt } = crearEntorno();
+
+// Descargas de prueba en memoria, en lugar de public/descargas/.
+const DESCARGAS = {
+  '/descargas/lista.json': JSON.stringify([
+    { archivo: 'AlgoTEP.ex5', nombre: 'AlgoTEP 1.06', tipo: 'ea' },
+    { archivo: 'AlgoTEP_M5_FONDEO_01.set', nombre: 'Fondeo 01', tipo: 'set', detalle: 'XAUUSD M5 | Fondeo' },
+    { archivo: '../wrangler.toml', nombre: 'malo', tipo: 'set' },
+  ]),
+  '/descargas/AlgoTEP.ex5': 'EX5-BINARIO',
+  '/descargas/AlgoTEP_M5_FONDEO_01.set': '; AlgoTEP M5 Fondeo 01\r\nPerfil=1\r\n',
+  '/descargas/oculto.set': 'LicenseKey=\r\n',
+};
+const assetsReales = env.ASSETS;
+env.ASSETS = { fetch: async (req) => {
+  const p = new URL(req.url).pathname;
+  if (p.startsWith('/descargas/')) return p in DESCARGAS ? new Response(DESCARGAS[p]) : new Response('No existe', { status: 404 });
+  return assetsReales.fetch(req);
+} };
 
 const ORIGEN = 'https://tradingenpaz.com';
 let cookie = '';
@@ -115,6 +134,11 @@ await prueba('ELITE no puede activar una segunda cuenta', async () => {
   assert.equal(r.data.codigo, 'MAX_CUENTAS');
 });
 
+await prueba('ELITE y GOAT permiten 1 cuenta MT5', async () => {
+  assert.equal(PLANES.ELITE.cuentas, 1);
+  assert.equal(PLANES.GOAT.cuentas, 1);
+});
+
 await prueba('renovar devuelve un permiso nuevo; la otra terminal pierde la sesión', async () => {
   let r = await llamar('/v1/renovar', { metodo: 'POST', origen: null, sinCookie: true, body: { sesion, token } });
   assert.equal(r.status, 200); assert.ok(verificar(r.data));
@@ -132,9 +156,31 @@ await prueba('el alumno ve la cuenta conectada y la libera desde el panel', asyn
   r = await llamar('/api/licencia/liberar', { metodo: 'POST', body: { cuenta: c.id } });
   assert.equal(r.status, 200);
   assert.equal(r.data.licencia.cuentas.length, 0);
-  assert.equal(r.data.licencia.cambiosRestantes, 2);
+  assert.equal(r.data.licencia.cambiosRestantes, 1);
   r = await llamar('/v1/renovar', { metodo: 'POST', origen: null, sinCookie: true, body: { sesion, token } });
   assert.equal(r.data.codigo, 'SESION');
+});
+
+await prueba('una sesión vencida pide activar de nuevo (VENCIDA), distinta de otra terminal (SESION)', async () => {
+  const r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
+  env.DB.raw.prepare('UPDATE sesiones_ea SET vence = 0 WHERE id = ?').run(r.data.sesion);
+  const v = await llamar('/v1/renovar', { metodo: 'POST', origen: null, sinCookie: true, body: { sesion: r.data.sesion, token: r.data.token } });
+  assert.equal(v.data.codigo, 'VENCIDA');
+});
+
+await prueba('descargas: solo con sesión y solo lo listado; el SET sale tal cual', async () => {
+  const sinSesion = await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP.ex5`), env);
+  assert.equal(sinSesion.status, 401);
+  const lista = await llamar('/api/descargas');
+  assert.deepEqual(lista.data.descargas.map((d) => d.archivo), ['AlgoTEP.ex5', 'AlgoTEP_M5_FONDEO_01.set']);
+  const ex5 = await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP.ex5`, { headers: { cookie } }), env);
+  assert.equal(ex5.status, 200);
+  assert.match(ex5.headers.get('content-disposition'), /attachment; filename="AlgoTEP.ex5"/);
+  assert.equal(await ex5.text(), 'EX5-BINARIO');
+  const set = await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP_M5_FONDEO_01.set`, { headers: { cookie } }), env);
+  assert.equal(await set.text(), DESCARGAS['/descargas/AlgoTEP_M5_FONDEO_01.set']);
+  const oculto = await worker.fetch(new Request(`${ORIGEN}/descargas/oculto.set`, { headers: { cookie } }), env);
+  assert.equal(oculto.status, 404, 'un archivo fuera de la lista no se sirve');
 });
 
 await prueba('pausar la licencia corta el EA; reactivar lo devuelve', async () => {
@@ -144,6 +190,9 @@ await prueba('pausar la licencia corta el EA; reactivar lo devuelve', async () =
   r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
   assert.equal(r.data.codigo, 'PAUSADA');
   assert.equal((await llamar('/api/yo')).data.licencia.estado, 'pausada');
+  assert.equal((await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP.ex5`, { headers: { cookie } }), env)).status, 403);
+  assert.equal((await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP_M5_FONDEO_01.set`, { headers: { cookie } }), env)).status, 200, 'los SET no dependen de la licencia');
+  assert.deepEqual((await llamar('/api/descargas')).data.descargas.map((d) => d.archivo), ['AlgoTEP_M5_FONDEO_01.set']);
   await llamar(`/api/admin/alumnos/${alumnoId}/reactivar`, { metodo: 'POST', admin: ADMIN, body: {} });
   r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
   assert.equal(r.status, 200);

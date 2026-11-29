@@ -105,9 +105,9 @@ async function sesionValida(env, b) {
 export async function renovar(request, env) {
   const b = await leerJson(request);
   const s = await sesionValida(env, b);
-  if (!s) return rechazo('SESION', 'La sesión terminó o se abrió la cuenta en otra terminal. El EA se activará de nuevo.');
+  if (!s) return rechazo('SESION', 'Esta cuenta se abrió en otra terminal o se liberó desde tu panel. Para usarla aquí, quita AlgoTEP del gráfico y vuelve a ponerlo.');
   const t = ahora();
-  if (s.vence <= t) return rechazo('SESION', 'La sesión venció. El EA se activará de nuevo.');
+  if (s.vence <= t) return rechazo('VENCIDA', 'La sesión venció. AlgoTEP se activa de nuevo solo.');
   const alumno = await env.DB.prepare('SELECT * FROM alumnos WHERE id = ?').bind(s.alumno_id).first();
   if (!alumno || alumno.estado !== 'activa') return rechazo('PAUSADA', 'Tu licencia está pausada. Escríbenos por WhatsApp.');
   if (s.liberada) return rechazo('LIBERADA', 'Liberaste esta cuenta desde tu panel.');

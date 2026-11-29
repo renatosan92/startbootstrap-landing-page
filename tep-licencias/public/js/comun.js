@@ -83,10 +83,17 @@ export function mostrarError(el, texto) {
   el.hidden = !texto;
 }
 
+// Deshabilita un botón con un texto de espera y luego devuelve sus nodos originales (así conservan su traducción).
+const contenidoOriginal = new WeakMap();
 export function ocupado(boton, si, texto) {
   boton.disabled = si;
-  if (si) { boton.dataset.texto = boton.textContent; boton.textContent = texto; }
-  else if (boton.dataset.texto) boton.textContent = boton.dataset.texto;
+  if (si) {
+    contenidoOriginal.set(boton, [...boton.childNodes]);
+    boton.textContent = texto;
+  } else if (contenidoOriginal.has(boton)) {
+    boton.replaceChildren(...contenidoOriginal.get(boton));
+    contenidoOriginal.delete(boton);
+  }
 }
 
 export function fecha(segundos) {

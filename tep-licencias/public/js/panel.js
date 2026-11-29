@@ -1,17 +1,21 @@
-// Panel del alumno: licencia, cuentas MT5, guía de activación y seguridad de la cuenta.
+// Mi espacio del alumno: licencia, cuentas MT5, guía de activación, descargas y seguridad de la cuenta.
 
 import { api, aviso, copiar, el, haceCuanto, iniciarContrasenas, iniciarTema, mostrarError, ocupado } from './comun.js';
+import { iniciarIdioma } from './idioma.js';
 
 iniciarTema();
 iniciarContrasenas();
+iniciarIdioma();
 
 const $ = (id) => document.getElementById(id);
-const VISTAS = ['licencia', 'instalar', 'cuenta'];
+const VISTAS = { licencia: 'Mi licencia', instalar: 'Cómo activarlo', descargas: 'Descargas', cuenta: 'Mi cuenta y seguridad' };
 let licencia = null;
 let claveVisible = false;
 
 function irA(vista) {
-  if (!VISTAS.includes(vista)) vista = 'licencia';
+  if (!Object.hasOwn(VISTAS, vista)) vista = 'licencia';
+  $('crumb').textContent = VISTAS[vista];
+  if (vista === 'descargas') cargarDescargas();
   for (const s of document.querySelectorAll('[data-vista]')) s.hidden = s.dataset.vista !== vista;
   for (const a of document.querySelectorAll('[data-ir]')) {
     const on = a.dataset.ir === vista;
@@ -118,13 +122,13 @@ async function salir() {
   await api('/api/salir', { metodo: 'POST', body: {} });
   location.assign('/entrar');
 }
-$('salir').addEventListener('click', salir);
-$('salir-2').addEventListener('click', salir);
+for (const id of ['salir', 'salir-2', 'salir-3']) $(id).addEventListener('click', salir);
 
 $('cerrar-otras').addEventListener('click', async (e) => {
-  ocupado(e.currentTarget, true, 'Cerrando…');
+  const boton = e.currentTarget;   // después del await, e.currentTarget ya es null
+  ocupado(boton, true, 'Cerrando…');
   const r = await api('/api/cerrar-otras', { metodo: 'POST', body: {} });
-  ocupado(e.currentTarget, false);
+  ocupado(boton, false);
   aviso(r.ok ? 'Se cerró la sesión en tus otros equipos' : r.mensaje);
 });
 
@@ -142,6 +146,34 @@ formPass.addEventListener('submit', async (e) => {
   formPass.reset();
   aviso('Contraseña guardada');
 });
+
+// Descargas: AlgoTEP y los SET files. Se piden al abrir la sección.
+let descargasCargadas = false;
+
+function tarjetaSet(d) {
+  return el('article', { class: 'set' },
+    el('b', {}, d.nombre),
+    d.detalle ? el('p', {}, d.detalle) : null,
+    el('a', { class: 'btn btn-sm', href: `/descargas/${encodeURIComponent(d.archivo)}`, download: d.archivo }, 'Descargar'),
+  );
+}
+
+async function cargarDescargas() {
+  if (descargasCargadas) return;
+  const r = await api('/api/descargas');
+  if (r.status === 401) return location.assign('/entrar');
+  if (!r.ok) return aviso(r.mensaje);
+  descargasCargadas = true;
+  $('descargas-pausa').hidden = !r.pausada;
+  const ea = r.descargas.find((d) => d.tipo === 'ea');
+  const sets = r.descargas.filter((d) => d.tipo === 'set').map((d) => ({ ...d, grupo: d.grupo ?? 'Otros' }));
+  $('caja-ea').hidden = !ea;
+  if (ea) $('bajar-ea').setAttribute('href', `/descargas/${encodeURIComponent(ea.archivo)}`);
+  $('caja-sets').hidden = sets.length === 0;
+  const grupos = [...new Set(sets.map((d) => d.grupo))];
+  $('sets').replaceChildren(...grupos.flatMap((g) => [el('h3', {}, g), ...sets.filter((d) => d.grupo === g).map(tarjetaSet)]));
+  $('sin-descargas').hidden = Boolean(r.pausada || ea || sets.length);
+}
 
 async function cargar() {
   const r = await api('/api/yo');
