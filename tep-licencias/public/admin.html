@@ -10,69 +10,266 @@
   <script type="module" src="/js/admin.js"></script>
 </head>
 <body>
-  <div class="main">
-    <header class="topbar">
-      <a class="brand admin-brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Administración de licencias</small></span></a>
-      <div class="topbar-actions"><button class="btn btn-sm" type="button" data-tema>Tema claro</button></div>
-    </header>
+  <div class="app">
+    <aside class="side">
+      <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Administración</small></span></a>
+      <nav aria-label="Secciones">
+        <h4>General</h4>
+        <a href="#resumen" data-ir="resumen">Resumen</a>
+        <h4>Alumnos</h4>
+        <a href="#alumnos" data-ir="alumnos">Estudiantes</a>
+        <a href="#membresias" data-ir="membresias">Membresías</a>
+        <a href="#licencias" data-ir="licencias">Licencias</a>
+        <h4>Catálogo</h4>
+        <a href="#bots" data-ir="bots">Bots</a>
+        <a href="#planes" data-ir="planes">Planes</a>
+        <h4>Control</h4>
+        <a href="#auditoria" data-ir="auditoria">Auditoría</a>
+        <a href="#roles" data-ir="roles" data-permiso="roles">Roles</a>
+      </nav>
+      <div class="me"><b id="yo-correo">…</b><span id="yo-rol"></span></div>
+    </aside>
 
-    <main class="content admin">
-      <p class="alert bad" id="sin-acceso" role="alert" hidden>No tienes acceso. Entra a esta página a través de Cloudflare Access con un correo de administrador.</p>
+    <div class="main">
+      <header class="topbar">
+        <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b></span></a>
+        <p class="crumb">Administración / <b id="crumb">Resumen</b></p>
+        <div class="topbar-actions"><button class="btn btn-sm" type="button" data-tema>Tema claro</button></div>
+      </header>
+      <nav class="tabs" aria-label="Secciones">
+        <a href="#resumen" data-ir="resumen">Resumen</a>
+        <a href="#alumnos" data-ir="alumnos">Estudiantes</a>
+        <a href="#membresias" data-ir="membresias">Membresías</a>
+        <a href="#licencias" data-ir="licencias">Licencias</a>
+        <a href="#bots" data-ir="bots">Bots</a>
+        <a href="#planes" data-ir="planes">Planes</a>
+        <a href="#auditoria" data-ir="auditoria">Auditoría</a>
+        <a href="#roles" data-ir="roles" data-permiso="roles">Roles</a>
+      </nav>
 
-      <div class="grid">
-        <section class="box c5" aria-labelledby="t-alta">
-          <header><div><h2 id="t-alta">Dar de alta un alumno</h2><p>Recibe un código de alta para crear su contraseña.</p></div></header>
-          <form class="form-grid" id="form-alta" novalidate>
-            <div class="field"><label for="a-correo">Correo</label><input class="input" id="a-correo" name="correo" type="email" required></div>
-            <div class="field"><label for="a-nombre">Nombre</label><input class="input" id="a-nombre" name="nombre" type="text"></div>
-            <div class="field"><label for="a-plan">Plan</label>
-              <select class="input" id="a-plan" name="plan"><option value="ELITE">ELITE (1 cuenta)</option><option value="GOAT">GOAT (1 cuenta)</option><option value="INTERNO">Interno (sin límite práctico)</option></select>
-            </div>
-            <p class="alert bad" id="error-alta" role="alert" hidden></p>
-            <button class="btn btn-gold" type="submit">Dar de alta</button>
-          </form>
-        </section>
+      <main class="content admin">
+        <p class="alert bad" id="sin-acceso" role="alert" hidden>No tienes acceso. Entra a esta página a través de Cloudflare Access con un correo de administrador.</p>
 
-        <section class="box c7" aria-labelledby="t-lote">
-          <header><div><h2 id="t-lote">Alta por lista</h2><p>Una línea por alumno: correo, nombre, plan.</p></div></header>
-          <form class="form-grid" id="form-lote" novalidate>
-            <label class="sr" for="lote">Lista de alumnos</label>
-            <textarea class="input" id="lote" name="texto" placeholder="ana@correo.com, Ana Pérez, ELITE&#10;luis@correo.com, Luis Gómez, GOAT"></textarea>
-            <button class="btn btn-gold" type="submit">Dar de alta la lista</button>
-          </form>
-          <div id="resultado-lote" hidden>
-            <p class="muted">Envía a cada alumno su código de alta y el enlace <span class="mono">tradingenpaz.com/crear-cuenta</span>.</p>
-            <div class="codes" id="codigos"></div>
-            <button class="btn btn-sm" type="button" id="copiar-codigos">Copiar todos</button>
+        <!-- Resumen -->
+        <section data-vista="resumen" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Resumen</h1><p id="resumen-hora"></p></div><button class="btn btn-sm" type="button" id="sincronizar" data-permiso="licencias">Revisar vencimientos ahora</button></div>
+            <div class="stats c12" id="estadisticas"></div>
+            <section class="box c12" aria-labelledby="t-recientes">
+              <header><div><h2 id="t-recientes">Estudiantes registrados recientemente</h2></div></header>
+              <div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Cuenta</th><th>Plan</th><th>Estado</th><th>Alta</th></tr></thead><tbody id="recientes"></tbody></table></div>
+            </section>
           </div>
         </section>
 
-        <section class="box c12" aria-labelledby="t-alumnos">
-          <header>
-            <div><h2 id="t-alumnos">Alumnos</h2><p id="total"></p></div>
-            <label class="sr" for="buscar">Buscar</label>
-            <input class="input admin-search" id="buscar" type="search" placeholder="Buscar por correo o nombre">
-          </header>
-          <div class="table-wrap">
-            <table>
-              <thead><tr><th>Alumno</th><th>Plan</th><th>Estado</th><th>Cuentas</th><th>Contraseña</th></tr></thead>
-              <tbody id="filas"></tbody>
-            </table>
+        <!-- Estudiantes -->
+        <section data-vista="alumnos" hidden>
+          <div class="grid">
+            <section class="box c5" aria-labelledby="t-alta" data-permiso="alumnos">
+              <header><div><h2 id="t-alta">Crear cuenta de estudiante</h2><p>Recibe un código de alta para crear su contraseña. Con plan, sus licencias se generan solas.</p></div></header>
+              <form class="form-grid" id="form-alta" novalidate>
+                <div class="field"><label for="a-correo">Correo</label><input class="input" id="a-correo" name="correo" type="email" required></div>
+                <div class="field"><label for="a-nombre">Nombre completo</label><input class="input" id="a-nombre" name="nombre" type="text"></div>
+                <div class="field"><label for="a-plan">Plan</label><select class="input" id="a-plan" name="plan" data-planes="sin-plan"></select></div>
+                <div class="field"><label for="a-dias">Duración en días</label><input class="input" id="a-dias" name="dias" type="number" min="1" placeholder="Vacío: la duración del plan"></div>
+                <p class="alert bad" id="error-alta" role="alert" hidden></p>
+                <button class="btn btn-gold" type="submit">Crear cuenta</button>
+              </form>
+            </section>
+
+            <section class="box c7" aria-labelledby="t-lote" data-permiso="alumnos">
+              <header><div><h2 id="t-lote">Alta por lista</h2><p>Una línea por estudiante: correo, nombre, plan.</p></div></header>
+              <form class="form-grid" id="form-lote" novalidate>
+                <label class="sr" for="lote">Lista de estudiantes</label>
+                <textarea class="input" id="lote" name="texto" placeholder="ana@correo.com, Ana Pérez, ELITE&#10;luis@correo.com, Luis Gómez, GOAT"></textarea>
+                <button class="btn btn-gold" type="submit">Dar de alta la lista</button>
+              </form>
+              <div id="resultado-lote" hidden>
+                <p class="muted">Envía a cada estudiante su código de alta y el enlace <span class="mono">tradingenpaz.com/crear-cuenta</span>.</p>
+                <div class="codes" id="codigos"></div>
+                <button class="btn btn-sm" type="button" id="copiar-codigos">Copiar todos</button>
+              </div>
+            </section>
+
+            <section class="box c12" aria-labelledby="t-alumnos">
+              <header><div><h2 id="t-alumnos">Estudiantes</h2><p id="total"></p></div></header>
+              <form class="filters" id="filtro-alumnos">
+                <label class="sr" for="buscar">Buscar</label>
+                <input class="input" id="buscar" name="q" type="search" placeholder="Buscar por nombre, correo o cuenta">
+                <label class="sr" for="f-estado">Estado de la cuenta</label>
+                <select class="input" id="f-estado" name="estado"><option value="">Cualquier cuenta</option><option value="ACTIVA">Activas</option><option value="PENDIENTE">Pendientes</option><option value="SUSPENDIDA">Suspendidas</option><option value="DESACTIVADA">Desactivadas</option></select>
+                <label class="sr" for="f-plan">Plan</label>
+                <select class="input" id="f-plan" name="plan" data-planes="todos"></select>
+                <label class="sr" for="f-membresia">Membresía</label>
+                <select class="input" id="f-membresia" name="membresia"><option value="">Cualquier membresía</option><option value="ACTIVA">Activa</option><option value="VENCIDA">Vencida</option><option value="PENDIENTE">Pendiente</option><option value="SUSPENDIDA">Suspendida</option></select>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Estudiante</th><th>Cuenta</th><th>Plan</th><th>Membresía</th><th>Vence</th><th>Licencias</th><th>Estado</th></tr></thead>
+                  <tbody id="filas"></tbody>
+                </table>
+              </div>
+            </section>
           </div>
         </section>
-      </div>
-    </main>
+
+        <!-- Membresías -->
+        <section data-vista="membresias" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Membresías</h1><p>Las vencidas aparecen aquí al pasar su fecha.</p></div></div>
+            <section class="box c12" aria-labelledby="t-membresias">
+              <header><div><h2 id="t-membresias">Membresías por estado</h2></div>
+                <label class="sr" for="m-estado">Estado</label>
+                <select class="input admin-search" id="m-estado"><option value="VENCIDA">Vencidas</option><option value="ACTIVA">Activas</option><option value="PENDIENTE">Pendientes</option><option value="SUSPENDIDA">Suspendidas</option></select>
+              </header>
+              <div class="table-wrap"><table><thead><tr><th>Estudiante</th><th>Cuenta</th><th>Plan</th><th>Activación</th><th>Vencimiento</th></tr></thead><tbody id="filas-membresias"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Licencias -->
+        <section data-vista="licencias" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Licencias</h1><p>Se generan y sincronizan solas con cada membresía. Aquí puedes suspenderlas, reactivarlas o revocarlas.</p></div></div>
+            <section class="box c12" aria-labelledby="t-licencias">
+              <header><div><h2 id="t-licencias">Todas las licencias</h2></div></header>
+              <form class="filters" id="filtro-licencias">
+                <label class="sr" for="l-q">Buscar</label>
+                <input class="input" id="l-q" name="q" type="search" placeholder="Correo, nombre o LIC-…">
+                <label class="sr" for="l-estado">Estado</label>
+                <select class="input" id="l-estado" name="estado"><option value="">Cualquier estado</option><option value="ACTIVA">Activas</option><option value="VENCIDA">Vencidas</option><option value="SUSPENDIDA">Suspendidas</option><option value="REVOCADA">Revocadas</option></select>
+                <label class="sr" for="l-bot">Bot</label>
+                <select class="input" id="l-bot" name="bot" data-bots="todos"></select>
+              </form>
+              <div class="table-wrap"><table><thead><tr><th>Licencia</th><th>Bot</th><th>Estudiante</th><th>Plan</th><th>Estado</th><th>Vence</th></tr></thead><tbody id="filas-licencias"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Bots -->
+        <section data-vista="bots" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Bots</h1><p>Qué bots existen, en qué plataforma corren y qué planes los incluyen.</p></div></div>
+            <section class="box c5" aria-labelledby="t-bot" data-permiso="bots">
+              <header><div><h2 id="t-bot">Registrar bot</h2><p id="bot-modo">Uno nuevo. Para editar, elige uno de la lista.</p></div></header>
+              <form class="form-grid" id="form-bot" novalidate>
+                <input type="hidden" name="id">
+                <div class="field"><label for="b-codigo">Código</label><input class="input mono" id="b-codigo" name="codigo" type="text" placeholder="NASDAQ" maxlength="20"></div>
+                <div class="field"><label for="b-nombre">Nombre</label><input class="input" id="b-nombre" name="nombre" type="text" maxlength="60"></div>
+                <div class="field"><label for="b-plataforma">Plataforma</label><input class="input" id="b-plataforma" name="plataforma" type="text" value="MT5" maxlength="30"></div>
+                <div class="field"><label for="b-descripcion">Descripción</label><input class="input" id="b-descripcion" name="descripcion" type="text" maxlength="300"></div>
+                <div class="field"><span class="label">Planes con acceso</span><div class="chips" id="b-planes"></div></div>
+                <label class="check"><input type="checkbox" name="activo" checked> Disponible</label>
+                <p class="alert bad" id="error-bot" role="alert" hidden></p>
+                <div class="row-actions"><button class="btn btn-gold" type="submit">Guardar bot</button><button class="btn" type="reset" id="bot-nuevo">Nuevo</button></div>
+              </form>
+            </section>
+            <section class="box c7" aria-labelledby="t-lista-bots">
+              <header><div><h2 id="t-lista-bots">Bots registrados</h2></div></header>
+              <div class="slots" id="lista-bots"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Planes -->
+        <section data-vista="planes" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Planes</h1><p>Lo que se muestra en la portada y en la página de planes. Los cambios se ven al momento.</p></div><button class="btn btn-sm" type="button" id="plan-nuevo" data-permiso="planes">Crear plan</button></div>
+            <div class="c12 grid" id="lista-planes"></div>
+          </div>
+        </section>
+
+        <!-- Auditoría -->
+        <section data-vista="auditoria" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Auditoría</h1><p>Cada cambio importante, con quién lo hizo y cuándo.</p></div></div>
+            <section class="box c12" aria-labelledby="t-auditoria">
+              <header><div><h2 id="t-auditoria">Historial</h2></div></header>
+              <form class="filters" id="filtro-auditoria">
+                <label class="sr" for="au-tipo">Tipo</label>
+                <input class="input" id="au-tipo" name="tipo" type="search" placeholder="Tipo: licencia, membresia, cuenta…">
+              </form>
+              <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Evento</th><th>Detalle</th><th>Estudiante</th><th>Quién</th><th>Objeto</th></tr></thead><tbody id="filas-auditoria"></tbody></table></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Roles -->
+        <section data-vista="roles" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Roles</h1><p>ADMIN puede todo. SOPORTE gestiona estudiantes, membresías y licencias. LECTURA solo consulta. Cada correo también debe tener permiso en Cloudflare Access.</p></div></div>
+            <section class="box c5" aria-labelledby="t-rol">
+              <header><div><h2 id="t-rol">Dar un rol</h2></div></header>
+              <form class="form-grid" id="form-rol" novalidate>
+                <div class="field"><label for="r-correo">Correo</label><input class="input" id="r-correo" name="correo" type="email"></div>
+                <div class="field"><label for="r-rol">Rol</label><select class="input" id="r-rol" name="rol"><option value="SOPORTE">SOPORTE</option><option value="LECTURA">LECTURA</option><option value="ADMIN">ADMIN</option></select></div>
+                <p class="alert bad" id="error-rol" role="alert" hidden></p>
+                <button class="btn btn-gold" type="submit">Guardar rol</button>
+              </form>
+            </section>
+            <section class="box c7" aria-labelledby="t-roles">
+              <header><div><h2 id="t-roles">Quién tiene acceso</h2></div></header>
+              <div class="slots" id="lista-roles"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <dialog id="detalle" aria-labelledby="d-titulo" class="admin-dialog">
     <header class="d-head"><div><h2 id="d-titulo"></h2><p class="muted" id="d-sub"></p></div><button class="btn btn-sm" type="button" id="d-cerrar">Cerrar</button></header>
+    <p class="alert bad" id="d-error" role="alert" hidden></p>
+    <p class="alert ok" id="d-codigo" hidden></p>
     <dl class="kv" id="d-datos"></dl>
     <div class="row-actions" id="d-acciones"></div>
-    <p class="alert ok" id="d-codigo" hidden></p>
+
+    <h3 class="label">Datos</h3>
+    <form class="form-grid" id="d-editar" data-permiso="alumnos" novalidate>
+      <div class="field"><label for="d-nombre">Nombre completo</label><input class="input" id="d-nombre" name="nombre" type="text"></div>
+      <div class="field"><label for="d-correo">Correo</label><input class="input" id="d-correo" name="correo" type="email"></div>
+      <button class="btn btn-sm" type="submit">Guardar datos</button>
+    </form>
+
+    <h3 class="label">Membresía</h3>
+    <dl class="kv" id="d-membresia"></dl>
+    <form class="form-grid" id="d-asignar" data-permiso="membresias" novalidate>
+      <div class="field"><label for="d-plan">Plan</label><select class="input" id="d-plan" name="plan" data-planes="elegir"></select></div>
+      <div class="field"><label for="d-inicio">Fecha de activación</label><input class="input" id="d-inicio" name="inicio" type="datetime-local"></div>
+      <div class="field"><label for="d-vence">Fecha de vencimiento</label><input class="input" id="d-vence" name="vence" type="datetime-local"><p class="hint">Vacía: se usa la duración de abajo o la del plan. Sin ninguna, no vence.</p></div>
+      <div class="field"><label for="d-dias">Duración en días</label><input class="input" id="d-dias" name="dias" type="number" min="1"></div>
+      <button class="btn btn-gold btn-sm" type="submit">Asignar membresía</button>
+    </form>
+    <form class="row-actions" id="d-extender" data-permiso="membresias" novalidate>
+      <label class="sr" for="d-extra">Días para extender</label>
+      <input class="input admin-search" id="d-extra" name="dias" type="number" min="1" value="30">
+      <button class="btn btn-sm" type="submit">Extender</button>
+      <button class="btn btn-sm" type="button" data-membresia="suspender">Suspender membresía</button>
+      <button class="btn btn-sm" type="button" data-membresia="reactivar">Reactivar membresía</button>
+    </form>
+
+    <h3 class="label">Licencias</h3>
+    <div class="row-actions" data-permiso="licencias"><button class="btn btn-sm" type="button" id="d-generar">Generar licencias del plan</button></div>
+    <div class="slots" id="d-licencias"></div>
+
     <h3 class="label">Cuentas MT5</h3>
     <div class="slots" id="d-cuentas"></div>
     <h3 class="label">Últimos eventos</h3>
     <div class="codes" id="d-eventos"></div>
+  </dialog>
+
+  <dialog id="confirmar" aria-labelledby="confirmar-t">
+    <h2 id="confirmar-t"></h2>
+    <p id="confirmar-p"></p>
+    <div class="row-actions">
+      <button class="btn" type="button" id="confirmar-no">Cancelar</button>
+      <button class="btn btn-bad" type="button" id="confirmar-si">Confirmar</button>
+    </div>
+  </dialog>
+
+  <dialog id="historial" aria-labelledby="h-titulo" class="admin-dialog">
+    <header class="d-head"><div><h2 id="h-titulo">Historial de la licencia</h2></div><button class="btn btn-sm" type="button" id="h-cerrar">Cerrar</button></header>
+    <div class="codes" id="h-eventos"></div>
   </dialog>
 </body>
 </html>

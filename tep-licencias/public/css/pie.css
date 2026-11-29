@@ -27,3 +27,6 @@ body > * { flex-shrink: 0; }
 @media (max-width: 575px) {
   .tep-pie { text-align: left; font-size: 12.5px; }
 }
+
+/* Deja sitio al botón flotante de WhatsApp de la presentación para que no tape los enlaces del pie. */
+body:has(.tep-wa) .tep-pie-in { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }

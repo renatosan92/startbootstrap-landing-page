@@ -170,7 +170,11 @@ export function traducir(texto) {
 const original = new WeakMap();
 const puesto = new WeakMap();
 
+// El pie global (aviso de riesgo, copyright y redes) es obligatorio en español y nunca se traduce.
+const enPie = (n) => Boolean((n.nodeType === Node.ELEMENT_NODE ? n : n.parentElement)?.closest('[data-global-footer]'));
+
 function traducirNodo(n) {
+  if (enPie(n)) return;
   if (!original.has(n) || n.nodeValue !== puesto.get(n)) original.set(n, n.nodeValue);
   const valor = traducir(original.get(n));
   puesto.set(n, valor);

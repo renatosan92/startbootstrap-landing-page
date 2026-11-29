@@ -1,144 +1,507 @@
-// Administración: altas, búsqueda y acciones sobre cada licencia.
+// Administración: resumen, estudiantes, membresías, licencias, bots, planes, auditoría y roles.
+// El servidor decide qué puede hacer cada rol; aquí solo se ocultan los controles que el rol no puede usar.
 
-import { api, aviso, copiar, el, fecha, haceCuanto, iniciarTema, mostrarError, ocupado } from './comun.js';
+import { api, aviso, copiar, el, fecha, iniciarTema, mostrarError, ocupado } from './comun.js';
 
 iniciarTema();
 
 const $ = (id) => document.getElementById(id);
-const ESTADO = { activa: ['ok', 'Activa'], pausada: ['warn', 'Pausada'] };
-let codigosTexto = '';
+const VISTAS = {
+  resumen: 'Resumen', alumnos: 'Estudiantes', membresias: 'Membresías', licencias: 'Licencias',
+  bots: 'Bots', planes: 'Planes', auditoria: 'Auditoría', roles: 'Roles',
+};
+const ESTADOS = {
+  ACTIVA: 'ok', VENCIDA: 'bad', PENDIENTE: 'warn', SUSPENDIDA: 'warn', DESACTIVADA: 'off', REVOCADA: 'off', ELIMINADA: 'off',
+};
+const etiqueta = (estado) => el('span', { class: `tag ${ESTADOS[estado] ?? 'off'}` }, estado ? estado.toLowerCase() : 'sin membresía');
+const placa = (plan) => (plan ? el('span', { class: `plate ${plan.toLowerCase()}` }, plan) : el('span', { class: 'faint' }, '—'));
 
-function sinAcceso(r) {
-  if (r.status === 403) { $('sin-acceso').hidden = false; return true; }
-  return false;
+let yo = { permisos: [] };
+let planes = [];
+let bots = [];
+const puede = (p) => yo.permisos.includes(p);
+
+// ——— Navegación ———
+
+const CARGAS = {};
+function irA(vista) {
+  if (!Object.hasOwn(VISTAS, vista) || (vista === 'roles' && !puede('roles'))) vista = 'resumen';
+  $('crumb').textContent = VISTAS[vista];
+  for (const s of document.querySelectorAll('[data-vista]')) s.hidden = s.dataset.vista !== vista;
+  for (const a of document.querySelectorAll('[data-ir]')) {
+    const on = a.dataset.ir === vista;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  CARGAS[vista]?.();
+}
+window.addEventListener('hashchange', () => irA(location.hash.slice(1)));
+
+async function pedir(ruta, body) {
+  const r = await api(`/api/admin${ruta}`, body === undefined ? {} : { metodo: 'POST', body });
+  if (r.status === 403 && r.codigo === 'ADMIN') $('sin-acceso').hidden = false;
+  return r;
 }
 
-async function cargarLista() {
-  const q = $('buscar').value.trim();
-  const r = await api(`/api/admin/alumnos?q=${encodeURIComponent(q)}`);
-  if (sinAcceso(r)) return;
-  if (!r.ok) return aviso(r.mensaje);
-  $('total').textContent = `${r.alumnos.length} alumno${r.alumnos.length === 1 ? '' : 's'}${q ? ' encontrados' : ''}`;
-  $('filas').replaceChildren(...r.alumnos.map((a) => {
-    const [clase, texto] = ESTADO[a.estado];
-    return el('tr', { tabindex: '0', onclick: () => abrir(a.id), onkeydown: (e) => { if (e.key === 'Enter') abrir(a.id); } },
-      el('td', {}, el('b', {}, a.nombre || '—'), el('div', { class: 'faint' }, a.correo)),
-      el('td', {}, el('span', { class: `plate ${a.plan.toLowerCase()}` }, a.plan)),
-      el('td', {}, el('span', { class: `tag ${clase}` }, texto)),
-      el('td', { class: 'mono' }, `${a.cuentas} / ${a.max}`),
-      el('td', {}, a.registrado ? 'Creada' : el('span', { class: 'mono' }, `Código ${a.codigo_alta}`)),
-    );
-  }));
+const aSegundos = (valor) => (valor ? Math.floor(new Date(valor).getTime() / 1000) : null);
+const aLocal = (s) => {
+  if (!s) return '';
+  const d = new Date(s * 1000);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+};
+
+const confirmar = (titulo, texto) => new Promise((ok) => {
+  const d = $('confirmar');
+  $('confirmar-t').textContent = titulo;
+  $('confirmar-p').textContent = texto;
+  const fin = (si) => { d.close(); ok(si); };
+  $('confirmar-si').onclick = () => fin(true);
+  $('confirmar-no').onclick = () => fin(false);
+  d.showModal();
+});
+
+function selectPlanes() {
+  for (const s of document.querySelectorAll('[data-planes]')) {
+    const primera = { 'sin-plan': ['', 'Sin plan por ahora'], todos: ['', 'Cualquier plan'], elegir: null }[s.dataset.planes];
+    const valor = s.value;
+    s.replaceChildren(...(primera ? [el('option', { value: primera[0] }, primera[1])] : []), ...planes.map((p) => el('option', { value: p.codigo }, `${p.nombre}${p.publico ? '' : ' (oculto)'}`)));
+    if (valor) s.value = valor;
+  }
+  for (const s of document.querySelectorAll('[data-bots]')) {
+    const valor = s.value;
+    s.replaceChildren(el('option', { value: '' }, 'Cualquier bot'), ...bots.map((b) => el('option', { value: b.codigo }, b.nombre)));
+    if (valor) s.value = valor;
+  }
 }
 
-let espera;
-$('buscar').addEventListener('input', () => { clearTimeout(espera); espera = setTimeout(cargarLista, 250); });
+async function cargarCatalogo() {
+  const [p, b] = await Promise.all([pedir('/planes'), pedir('/bots')]);
+  if (p.ok) planes = p.planes;
+  if (b.ok) bots = b.bots;
+  selectPlanes();
+}
+
+// ——— Resumen ———
+
+CARGAS.resumen = async () => {
+  const r = await pedir('/estadisticas');
+  if (!r.ok) return;
+  $('resumen-hora').textContent = `Datos del ${fecha(r.ahora)}.`;
+  const stat = (n, texto) => el('div', { class: 'stat' }, el('b', {}, String(n)), el('span', {}, texto));
+  $('estadisticas').replaceChildren(
+    stat(r.totalAlumnos, 'Estudiantes registrados'),
+    ...r.planes.filter((p) => p.codigo !== 'INTERNO').map((p) => stat(r.membresiasActivas[p.codigo] ?? 0, `Membresías ${p.nombre} activas`)),
+    stat(r.membresiasVencidas, 'Membresías vencidas'),
+    stat(r.licenciasActivas, 'Licencias de bots activas'),
+    stat(r.licenciasSuspendidas, 'Licencias suspendidas'),
+  );
+  $('recientes').replaceChildren(...r.recientes.map((a) => el('tr', { onclick: () => abrirAlumno(a.id) },
+    el('td', {}, el('b', {}, a.nombre || a.correo), el('div', { class: 'faint' }, a.correo)),
+    el('td', { class: 'mono' }, a.uid), el('td', {}, placa(a.plan)), el('td', {}, etiqueta(a.estado)), el('td', {}, fecha(a.creado)))));
+};
+$('sincronizar').addEventListener('click', async (e) => {
+  const b = e.currentTarget;
+  ocupado(b, true, 'Revisando…');
+  const r = await pedir('/sincronizar', {});
+  ocupado(b, false);
+  aviso(r.ok ? `Revisadas ${r.revisadas} membresías` : r.mensaje);
+  CARGAS.resumen();
+});
+
+// ——— Estudiantes ———
+
+let temporizador;
+CARGAS.alumnos = async () => {
+  const f = new FormData($('filtro-alumnos'));
+  const r = await pedir(`/alumnos?${new URLSearchParams(f)}`);
+  if (!r.ok) return;
+  $('total').textContent = `${r.alumnos.length} ${r.alumnos.length === 1 ? 'estudiante' : 'estudiantes'}${r.alumnos.length === 300 ? ' (primeros 300)' : ''}`;
+  $('filas').replaceChildren(...r.alumnos.map((a) => el('tr', { onclick: () => abrirAlumno(a.id) },
+    el('td', {}, el('b', {}, a.nombre || '—'), el('div', { class: 'faint' }, a.correo)),
+    el('td', { class: 'mono' }, a.uid),
+    el('td', {}, placa(a.plan)),
+    el('td', {}, a.plan ? etiqueta(a.membresia) : etiqueta(null)),
+    el('td', {}, a.vence ? fecha(a.vence) : (a.plan ? 'No vence' : '—')),
+    el('td', {}, String(a.licencias_activas)),
+    el('td', {}, etiqueta(a.estado), a.verificado ? null : el('span', { class: 'tag plain warn' }, a.codigo_alta ? `código ${a.codigo_alta}` : 'sin verificar')))));
+};
+$('filtro-alumnos').addEventListener('input', () => { clearTimeout(temporizador); temporizador = setTimeout(CARGAS.alumnos, 250); });
+$('filtro-alumnos').addEventListener('submit', (e) => e.preventDefault());
+
+function mostrarCodigos(resultados) {
+  const ok = resultados.filter((r) => r.ok);
+  const lineas = resultados.map((r) => (r.ok ? `${r.correo}  ${r.codigo}` : `${r.correo || '(vacío)'}  ✗ ${r.mensaje}`));
+  $('codigos').replaceChildren(...lineas.map((l) => el('div', {}, l)));
+  $('resultado-lote').hidden = false;
+  $('copiar-codigos').onclick = () => copiar(ok.map((r) => `${r.correo}\t${r.codigo}`).join('\n'), 'Códigos copiados');
+}
 
 $('form-alta').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.currentTarget;
   const boton = f.querySelector('[type=submit]');
-  ocupado(boton, true, 'Guardando…');
-  const r = await api('/api/admin/alumnos', { metodo: 'POST', body: { correo: f.correo.value, nombre: f.nombre.value, plan: f.plan.value } });
+  ocupado(boton, true, 'Creando…');
+  const r = await pedir('/alumnos', { correo: f.correo.value, nombre: f.nombre.value, plan: f.plan.value, duracionDias: f.dias.value ? Number(f.dias.value) : undefined });
   ocupado(boton, false);
-  if (sinAcceso(r)) return;
   if (!r.ok) return mostrarError($('error-alta'), r.mensaje);
   mostrarError($('error-alta'), '');
   f.reset();
   mostrarCodigos([r]);
-  cargarLista();
+  CARGAS.alumnos();
 });
 
 $('form-lote').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const f = e.currentTarget;
-  const boton = f.querySelector('[type=submit]');
+  const boton = e.currentTarget.querySelector('[type=submit]');
   ocupado(boton, true, 'Dando de alta…');
-  const r = await api('/api/admin/alumnos/lote', { metodo: 'POST', body: { texto: f.texto.value } });
+  const r = await pedir('/alumnos/lote', { texto: $('lote').value });
   ocupado(boton, false);
-  if (sinAcceso(r)) return;
   if (!r.ok) return aviso(r.mensaje);
   mostrarCodigos(r.resultados);
-  if (r.resultados.every((x) => x.ok)) f.reset();
-  cargarLista();
+  CARGAS.alumnos();
 });
 
-function mostrarCodigos(lista) {
-  const ok = lista.filter((x) => x.ok);
-  codigosTexto = ok.map((x) => `${x.correo}\t${x.codigo}`).join('\n');
-  $('codigos').replaceChildren(...lista.map((x) => el('div', { class: x.ok ? '' : 'faint' },
-    x.ok ? `${x.correo} · ${x.plan} · código ${x.codigo}` : `${x.correo || '(vacío)'}: ${x.mensaje}`)));
-  $('resultado-lote').hidden = false;
-}
-$('copiar-codigos').addEventListener('click', () => copiar(codigosTexto, 'Códigos copiados'));
+// ——— Ficha del estudiante ———
 
-// Detalle de un alumno
-const dialogo = $('detalle');
-$('d-cerrar').addEventListener('click', () => dialogo.close());
 let actual = null;
 
-async function abrir(id) {
-  const r = await api(`/api/admin/alumnos/${id}`);
-  if (sinAcceso(r) || !r.ok) return aviso(r.mensaje);
-  pintarDetalle(r);
-  $('d-codigo').hidden = true;
-  if (!dialogo.open) dialogo.showModal();
+function accion(texto, ruta, { permiso = 'alumnos', peligro = false, pregunta } = {}) {
+  if (!puede(permiso)) return null;
+  return el('button', { class: `btn btn-sm${peligro ? ' btn-bad' : ''}`, type: 'button', onclick: async (e) => {
+    if (pregunta && !(await confirmar(texto, pregunta))) return;
+    const b = e.currentTarget;
+    ocupado(b, true, '…');
+    const r = await pedir(`/alumnos/${actual.alumno.id}${ruta}`, {});
+    ocupado(b, false);
+    if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+    if (ruta === '/eliminar') { $('detalle').close(); aviso('Cuenta eliminada'); return CARGAS.alumnos(); }
+    if (r.codigo && ruta === '/nuevo-codigo') return mostrarCodigoNuevo(r.codigo);
+    pintarAlumno(r);
+  } }, texto);
 }
 
-function pintarDetalle({ alumno: a, eventos }) {
-  actual = a;
+function mostrarCodigoNuevo(codigo) {
+  const p = $('d-codigo');
+  p.textContent = `Código de alta nuevo: ${codigo}. Envíalo al estudiante con el enlace tradingenpaz.com/crear-cuenta.`;
+  p.hidden = false;
+}
+
+function tarjetaLicenciaAdmin(l) {
+  const acciones = [];
+  if (puede('licencias') && l.estado !== 'REVOCADA') {
+    if (l.motivo === 'ADMIN') acciones.push(['Reactivar', 'reactivar']);
+    else acciones.push(['Suspender', 'suspender']);
+    acciones.push(['Revocar', 'revocar']);
+  }
+  return el('article', { class: 'slot' },
+    el('div', {},
+      el('b', {}, `${l.botNombre} · ${l.id}`),
+      el('div', { class: 'sub' }, `${l.plan} · activada ${fecha(l.activada)} · vence ${l.vence ? fecha(l.vence) : 'nunca'}`),
+      l.clave ? el('div', { class: 'sub mono' }, l.clave) : null,
+      el('div', { class: 'tags' }, etiqueta(l.estado), l.motivo ? el('span', { class: 'tag plain off' }, l.motivo) : null)),
+    el('div', { class: 'row-actions' },
+      el('button', { class: 'btn btn-sm', type: 'button', onclick: () => verHistorial(l.id) }, 'Historial'),
+      ...acciones.map(([texto, que]) => el('button', { class: `btn btn-sm${que === 'revocar' ? ' btn-bad' : ''}`, type: 'button', onclick: async () => {
+        if (que === 'revocar' && !(await confirmar('¿Revocar esta licencia?', 'La clave deja de funcionar para siempre. Si el plan incluye el bot, se genera otra licencia con una clave nueva.'))) return;
+        const r = await pedir(`/licencias/${l.id}/${que}`, {});
+        if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+        pintarAlumno(r);
+      } }, texto))));
+}
+
+function pintarAlumno(r) {
+  actual = r;
+  const { alumno: a, membresia: m } = r;
+  mostrarError($('d-error'), '');
   $('d-titulo').textContent = a.nombre || a.correo;
-  $('d-sub').textContent = a.correo;
-  const [clase, texto] = ESTADO[a.estado];
+  $('d-sub').textContent = `${a.correo} · ${a.uid}`;
   $('d-datos').replaceChildren(
-    el('dt', {}, 'Plan'), el('dd', {}, el('span', { class: `plate ${a.plan.toLowerCase()}` }, a.plan), ` hasta ${a.maxCuentas} cuenta${a.maxCuentas === 1 ? '' : 's'}`),
-    el('dt', {}, 'Estado'), el('dd', {}, el('span', { class: `tag ${clase}` }, texto)),
-    el('dt', {}, 'Clave'), el('dd', { class: 'mono' }, a.clave),
-    el('dt', {}, 'Contraseña'), el('dd', {}, a.registrado ? 'Creada' : `Pendiente (código ${a.codigoAlta})`),
-    el('dt', {}, 'Cambios de cuenta'), el('dd', {}, `${a.cambiosRestantes} de ${a.cambiosPorMes} disponibles este mes`),
+    el('dt', {}, 'Estado de la cuenta'), el('dd', {}, etiqueta(a.estado)),
+    el('dt', {}, 'Correo verificado'), el('dd', {}, a.verificado ? fecha(a.verificado) : 'No'),
+    el('dt', {}, 'Contraseña'), el('dd', {}, a.registrado ? 'Creada' : a.codigoAlta ? `Pendiente · código ${a.codigoAlta}` : 'Pendiente'),
+    el('dt', {}, 'Alta'), el('dd', {}, fecha(a.creado)),
   );
+  $('d-acciones').replaceChildren(...[
+    a.verificado ? null : accion('Marcar correo verificado', '/verificar'),
+    a.estado === 'ACTIVA' ? accion('Suspender cuenta', '/suspender', { pregunta: 'Sus licencias se suspenden y los bots dejan de abrir operaciones.' }) : accion('Activar cuenta', '/activar'),
+    a.estado === 'DESACTIVADA' ? null : accion('Desactivar cuenta', '/desactivar', { pregunta: 'No podrá entrar al panel y sus licencias se suspenden.' }),
+    accion('Código de alta nuevo', '/nuevo-codigo', { pregunta: 'Se borra su contraseña y recibe un código para crearla otra vez.' }),
+    accion('Eliminar cuenta', '/eliminar', { permiso: 'eliminar', peligro: true, pregunta: 'Se borran su nombre, correo y contraseña, y se revocan sus licencias. Se conserva el historial. No se puede deshacer.' }),
+  ].filter(Boolean));
+  $('d-nombre').value = a.nombre;
+  $('d-correo').value = a.correo;
 
-  const accion = (texto, ruta, confirmar, extra = {}) => el('button', {
-    class: `btn btn-sm${extra.peligro ? ' btn-bad' : ''}`, type: 'button',
-    onclick: async (e) => {
-      if (confirmar && !window.confirm(confirmar)) return;
-      const boton = e.currentTarget;   // después del await, e.currentTarget ya es null
-      ocupado(boton, true, '…');
-      const r = await api(`/api/admin/alumnos/${a.id}/${ruta}`, { metodo: 'POST', body: extra.body ?? {} });
-      ocupado(boton, false);
-      if (!r.ok) return aviso(r.mensaje);
-      if (r.codigo) {
-        const res = await api(`/api/admin/alumnos/${a.id}`);
-        if (res.ok) pintarDetalle(res);
-        $('d-codigo').textContent = `Nuevo código de alta: ${r.codigo}. Envíaselo al alumno para que cree su contraseña en tradingenpaz.com/crear-cuenta.`;
-        $('d-codigo').hidden = false;
-      } else {
-        pintarDetalle(r);
-        aviso('Hecho');
-      }
-      cargarLista();
-    },
-  }, texto);
+  $('d-membresia').replaceChildren(...(m ? [
+    el('dt', {}, 'Plan'), el('dd', {}, placa(m.plan)),
+    el('dt', {}, 'Estado'), el('dd', {}, etiqueta(m.estado)),
+    el('dt', {}, 'Activación'), el('dd', {}, fecha(m.inicio)),
+    el('dt', {}, 'Vencimiento'), el('dd', {}, m.vence ? fecha(m.vence) : 'Sin vencimiento'),
+  ] : [el('dt', {}, 'Plan'), el('dd', {}, 'Sin membresía')]));
+  $('d-plan').value = m?.plan ?? planes.find((p) => p.publico)?.codigo ?? '';
+  $('d-inicio').value = aLocal(m?.inicio ?? Math.floor(Date.now() / 1000));
+  $('d-vence').value = aLocal(m?.vence);
+  $('d-dias').value = '';
 
-  const otroPlan = a.plan === 'GOAT' ? 'ELITE' : 'GOAT';
-  $('d-acciones').replaceChildren(
-    a.estado === 'activa'
-      ? accion('Pausar licencia', 'pausar', `¿Pausar la licencia de ${a.correo}? AlgoTEP dejará de abrir operaciones en sus cuentas.`, { peligro: true })
-      : accion('Reactivar licencia', 'reactivar'),
-    accion(`Cambiar a ${otroPlan}`, 'plan', `¿Cambiar el plan de ${a.correo} a ${otroPlan}?`, { body: { plan: otroPlan } }),
-    accion('Contraseña olvidada: nuevo código', 'nuevo-codigo', `Se borrará la contraseña de ${a.correo} y recibirá un código nuevo. ¿Seguir?`),
-    accion('Cambiar clave de licencia', 'nueva-clave', `La clave actual dejará de funcionar en todas sus cuentas. ¿Seguir?`, { peligro: true }),
-  );
-
-  $('d-cuentas').replaceChildren(...(a.cuentas.length ? a.cuentas.map((c) => el('article', { class: 'slot' },
-    el('div', {}, el('b', {}, c.login), el('div', { class: 'sub' }, `${c.broker} · ${c.servidor} · ${c.tipo}`),
-      el('div', { class: 'tags' }, c.conectada ? el('span', { class: 'tag ok' }, 'Conectada') : el('span', { class: 'tag off' }, `Última ${haceCuanto(c.ultima)}`))),
-    accion('Liberar (sin contar cambio)', 'liberar-cuenta', `¿Liberar la cuenta ${c.login}?`, { body: { cuenta: c.id } }),
-  )) : [el('div', { class: 'slot empty' }, 'Sin cuentas activas')]));
-
-  $('d-eventos').replaceChildren(...(eventos.length
-    ? eventos.map((e) => el('div', {}, `${fecha(e.fecha)} · ${e.tipo.replace(/_/g, ' ')}${e.detalle ? ` · ${e.detalle}` : ''}`))
-    : [el('div', { class: 'faint' }, 'Sin eventos')]));
+  $('d-licencias').replaceChildren(...(r.licencias.length ? r.licencias.map(tarjetaLicenciaAdmin) : [el('div', { class: 'slot empty' }, 'Sin licencias. Se generan al asignar un plan.')]));
+  $('d-cuentas').replaceChildren(...(r.cuentas.length ? r.cuentas.map((c) => el('article', { class: 'slot' },
+    el('div', {}, el('b', {}, c.login), el('div', { class: 'sub' }, [c.broker, c.servidor, c.tipo].filter(Boolean).join(' · ')),
+      el('div', { class: 'tags' }, el('span', { class: `tag ${c.conectada ? 'ok' : 'off'}` }, c.conectada ? 'Conectada' : `Última ${fecha(c.ultima)}`))),
+    puede('licencias') ? el('button', { class: 'btn btn-sm', type: 'button', onclick: async () => {
+      const x = await pedir(`/alumnos/${a.id}/liberar-cuenta`, { cuenta: c.id });
+      if (!x.ok) return mostrarError($('d-error'), x.mensaje);
+      pintarAlumno(x);
+    } }, 'Liberar') : null)) : [el('div', { class: 'slot empty' }, 'Sin cuentas MT5 en uso.')]));
+  $('d-eventos').replaceChildren(...r.eventos.map((e) => el('div', {}, `${fecha(e.fecha)}  ${e.tipo}${e.detalle ? `  ${e.detalle}` : ''}${e.actor ? `  · ${e.actor}` : ''}`)));
+  aplicarPermisos($('detalle'));
+  if (!m) $('d-extender').hidden = true;
 }
 
-cargarLista();
+async function abrirAlumno(id) {
+  const r = await pedir(`/alumnos/${id}`);
+  if (!r.ok) return aviso(r.mensaje);
+  $('d-codigo').hidden = true;
+  pintarAlumno(r);
+  if (!$('detalle').open) $('detalle').showModal();
+}
+
+$('d-cerrar').addEventListener('click', () => { $('detalle').close(); CARGAS.alumnos(); });
+
+$('d-editar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = await pedir(`/alumnos/${actual.alumno.id}/editar`, { nombre: $('d-nombre').value, correo: $('d-correo').value });
+  if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+  pintarAlumno(r);
+  aviso('Datos guardados');
+});
+
+$('d-asignar').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const body = { plan: f.plan.value, inicio: aSegundos(f.inicio.value) ?? undefined };
+  if (f.vence.value) body.vence = aSegundos(f.vence.value);
+  if (f.dias.value) body.duracionDias = Number(f.dias.value);
+  const r = await pedir(`/alumnos/${actual.alumno.id}/membresia`, body);
+  if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+  pintarAlumno(r);
+  aviso('Membresía asignada y licencias sincronizadas');
+});
+
+$('d-extender').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const r = await pedir(`/alumnos/${actual.alumno.id}/membresia/extender`, { dias: Number($('d-extra').value) });
+  if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+  pintarAlumno(r);
+  aviso('Membresía extendida');
+});
+
+for (const b of document.querySelectorAll('[data-membresia]')) {
+  b.addEventListener('click', async () => {
+    const r = await pedir(`/alumnos/${actual.alumno.id}/membresia/${b.dataset.membresia}`, {});
+    if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+    pintarAlumno(r);
+  });
+}
+
+$('d-generar').addEventListener('click', async () => {
+  const r = await pedir(`/alumnos/${actual.alumno.id}/licencias/generar`, {});
+  if (!r.ok) return mostrarError($('d-error'), r.mensaje);
+  pintarAlumno(r);
+  aviso('Licencias al día');
+});
+
+async function verHistorial(id) {
+  const r = await pedir(`/licencias/${id}/historial`);
+  if (!r.ok) return aviso(r.mensaje);
+  $('h-titulo').textContent = `Historial de ${id}`;
+  $('h-eventos').replaceChildren(...(r.eventos.length ? r.eventos.map((e) => el('div', {}, `${fecha(e.fecha)}  ${e.tipo}${e.detalle ? `  ${e.detalle}` : ''}  · ${e.actor}`)) : [el('div', {}, 'Sin eventos.')]));
+  $('historial').showModal();
+}
+$('h-cerrar').addEventListener('click', () => $('historial').close());
+
+// ——— Membresías y licencias ———
+
+CARGAS.membresias = async () => {
+  const r = await pedir(`/membresias?estado=${$('m-estado').value}`);
+  if (!r.ok) return;
+  $('filas-membresias').replaceChildren(...(r.membresias.length ? r.membresias.map((m) => el('tr', { onclick: () => abrirAlumno(m.alumno_id) },
+    el('td', {}, el('b', {}, m.nombre || m.correo), el('div', { class: 'faint' }, m.correo)),
+    el('td', { class: 'mono' }, m.uid), el('td', {}, placa(m.plan)), el('td', {}, fecha(m.inicio)), el('td', {}, m.vence ? fecha(m.vence) : 'No vence'))) : [el('tr', {}, el('td', { colspan: '5', class: 'faint' }, 'Ninguna.'))]));
+};
+$('m-estado').addEventListener('change', CARGAS.membresias);
+
+CARGAS.licencias = async () => {
+  const r = await pedir(`/licencias?${new URLSearchParams(new FormData($('filtro-licencias')))}`);
+  if (!r.ok) return;
+  $('filas-licencias').replaceChildren(...(r.licencias.length ? r.licencias.map((l) => el('tr', { onclick: () => abrirAlumno(l.alumno_id) },
+    el('td', { class: 'mono' }, l.id), el('td', {}, l.bot_nombre),
+    el('td', {}, el('b', {}, l.nombre || l.correo), el('div', { class: 'faint' }, l.correo)),
+    el('td', {}, placa(l.plan)), el('td', {}, etiqueta(l.estado), l.motivo ? el('div', { class: 'faint' }, l.motivo) : null),
+    el('td', {}, l.vence ? fecha(l.vence) : 'No vence'))) : [el('tr', {}, el('td', { colspan: '6', class: 'faint' }, 'Ninguna.'))]));
+};
+$('filtro-licencias').addEventListener('input', () => { clearTimeout(temporizador); temporizador = setTimeout(CARGAS.licencias, 250); });
+$('filtro-licencias').addEventListener('submit', (e) => e.preventDefault());
+
+// ——— Bots ———
+
+function chipsPlanes(contenedor, elegidos) {
+  contenedor.replaceChildren(...planes.map((p) => el('label', {}, el('input', { type: 'checkbox', value: p.codigo, ...(elegidos.includes(p.codigo) ? { checked: true } : {}) }), p.nombre)));
+}
+
+function editarBot(b) {
+  const f = $('form-bot');
+  f.id.value = b?.id ?? '';
+  f.codigo.value = b?.codigo ?? '';
+  f.codigo.disabled = Boolean(b);
+  f.nombre.value = b?.nombre ?? '';
+  f.plataforma.value = b?.plataforma ?? 'MT5';
+  f.descripcion.value = b?.descripcion ?? '';
+  f.activo.checked = b ? b.activo : true;
+  chipsPlanes($('b-planes'), b?.planes ?? []);
+  $('bot-modo').textContent = b ? `Editando ${b.nombre}.` : 'Uno nuevo. Para editar, elige uno de la lista.';
+}
+
+CARGAS.bots = async () => {
+  await cargarCatalogo();
+  $('lista-bots').replaceChildren(...bots.map((b) => el('article', { class: 'slot' },
+    el('div', {}, el('b', {}, `${b.nombre} · ${b.codigo}`), el('div', { class: 'sub' }, `${b.plataforma} · ${b.descripcion || 'sin descripción'}`),
+      el('div', { class: 'tags' }, el('span', { class: `tag ${b.activo ? 'ok' : 'off'}` }, b.activo ? 'Disponible' : 'No disponible'),
+        el('span', { class: 'tag plain off' }, `Planes: ${b.planes.join(', ') || 'ninguno'}`), el('span', { class: 'tag plain off' }, `${b.activas} licencias activas`))),
+    puede('bots') ? el('button', { class: 'btn btn-sm', type: 'button', onclick: () => editarBot(b) }, 'Editar') : null)));
+  if (!$('form-bot').id.value) editarBot(null);
+};
+
+$('form-bot').addEventListener('reset', (e) => { e.preventDefault(); editarBot(null); });
+$('form-bot').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const body = {
+    codigo: f.codigo.value, nombre: f.nombre.value, plataforma: f.plataforma.value, descripcion: f.descripcion.value,
+    activo: f.activo.checked, planes: [...$('b-planes').querySelectorAll('input:checked')].map((i) => i.value),
+  };
+  const r = await pedir(f.id.value ? `/bots/${f.id.value}` : '/bots', body);
+  if (!r.ok) return mostrarError($('error-bot'), r.mensaje);
+  mostrarError($('error-bot'), '');
+  aviso('Bot guardado y licencias sincronizadas');
+  f.id.value = '';
+  CARGAS.bots();
+});
+
+// ——— Planes ———
+
+const lineas = (texto) => texto.split('\n').map((l) => l.trim()).filter(Boolean);
+
+function formularioPlan(p) {
+  const nuevo = !p;
+  p ??= { codigo: '', nombre: '', descripcion: '', precio: null, moneda: 'USD', modalidad: '', duracionDias: null, beneficios: [], caracteristicas: [], limitaciones: [], maxCuentas: 1, botonTexto: 'Quiero este plan', botonUrl: '', destacado: false, publico: true, orden: planes.length + 1, bots: [] };
+  const campo = (etiquetaTexto, nombre, valor, props = {}) => el('div', { class: 'field' }, el('label', {}, etiquetaTexto, el('input', { class: 'input', name: nombre, value: valor ?? '', ...props })));
+  const area = (etiquetaTexto, nombre, valores) => {
+    const t = el('textarea', { class: 'input', name: nombre });
+    t.value = valores.join('\n');
+    return el('div', { class: 'field list-lines' }, el('label', {}, etiquetaTexto, ' (una por línea)'), t);
+  };
+  const chips = el('div', { class: 'chips' }, ...bots.map((b) => el('label', {}, el('input', { type: 'checkbox', value: b.id, ...(p.bots.some((x) => x.id === b.id) ? { checked: true } : {}) }), b.nombre)));
+  const error = el('p', { class: 'alert bad', role: 'alert', hidden: true });
+  const editable = puede('planes');
+  const form = el('form', { class: 'box c6 form-grid', novalidate: true },
+    el('header', {}, el('div', {}, el('h2', {}, nuevo ? 'Plan nuevo' : p.nombre), el('p', {}, nuevo ? 'Rellena y guarda.' : `${p.codigo}${p.publico ? '' : ' · oculto en la web'}`)), nuevo ? null : el('span', { class: `plate ${p.codigo.toLowerCase()}` }, p.codigo)),
+    nuevo ? campo('Código (mayúsculas)', 'codigo', '', { maxlength: '20' }) : null,
+    campo('Nombre', 'nombre', p.nombre, { maxlength: '40' }),
+    campo('Descripción', 'descripcion', p.descripcion, { maxlength: '400' }),
+    el('div', { class: 'grid' },
+      el('div', { class: 'c6' }, campo('Precio (vacío = sin precio)', 'precio', p.precio, { type: 'number', min: '0', step: '0.01' })),
+      el('div', { class: 'c6' }, campo('Moneda', 'moneda', p.moneda, { maxlength: '3' })),
+      el('div', { class: 'c6' }, campo('Modalidad', 'modalidad', p.modalidad, { maxlength: '40', placeholder: 'Pago único, mensual…' })),
+      el('div', { class: 'c6' }, campo('Duración en días (vacío = no vence)', 'duracionDias', p.duracionDias, { type: 'number', min: '1' })),
+      el('div', { class: 'c6' }, campo('Cuentas MT5 a la vez', 'maxCuentas', p.maxCuentas, { type: 'number', min: '1', max: '100' })),
+      el('div', { class: 'c6' }, campo('Orden', 'orden', p.orden, { type: 'number' }))),
+    area('Beneficios', 'beneficios', p.beneficios),
+    area('Características', 'caracteristicas', p.caracteristicas),
+    area('Limitaciones', 'limitaciones', p.limitaciones),
+    campo('Texto del botón', 'botonTexto', p.botonTexto, { maxlength: '40' }),
+    campo('Enlace del botón (https://… o /ruta)', 'botonUrl', p.botonUrl),
+    el('div', { class: 'field' }, el('span', { class: 'label' }, 'Bots incluidos'), chips),
+    el('div', { class: 'row-actions' },
+      el('label', { class: 'check' }, el('input', { type: 'checkbox', name: 'destacado', ...(p.destacado ? { checked: true } : {}) }), 'Destacado'),
+      el('label', { class: 'check' }, el('input', { type: 'checkbox', name: 'publico', ...(p.publico ? { checked: true } : {}) }), 'Visible en la web')),
+    error,
+    editable ? el('button', { class: 'btn btn-gold', type: 'submit' }, nuevo ? 'Crear plan' : 'Guardar plan') : null,
+  );
+  if (!editable) for (const i of form.querySelectorAll('input, textarea')) i.disabled = true;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const v = (n) => form.elements[n].value;
+    const body = {
+      codigo: nuevo ? v('codigo') : p.codigo, nombre: v('nombre'), descripcion: v('descripcion'),
+      precio: v('precio') === '' ? null : Number(v('precio')), moneda: v('moneda'), modalidad: v('modalidad'),
+      duracionDias: v('duracionDias') === '' ? null : Number(v('duracionDias')), maxCuentas: Number(v('maxCuentas')), orden: Number(v('orden')),
+      beneficios: lineas(v('beneficios')), caracteristicas: lineas(v('caracteristicas')), limitaciones: lineas(v('limitaciones')),
+      botonTexto: v('botonTexto'), botonUrl: v('botonUrl'), destacado: form.elements.destacado.checked, publico: form.elements.publico.checked,
+      bots: [...chips.querySelectorAll('input:checked')].map((i) => Number(i.value)),
+    };
+    const r = await pedir(nuevo ? '/planes' : `/planes/${p.codigo}`, body);
+    if (!r.ok) return mostrarError(error, r.mensaje);
+    planes = r.planes;
+    selectPlanes();
+    aviso('Plan guardado');
+    pintarPlanes();
+  });
+  return form;
+}
+
+function pintarPlanes(conNuevo = false) {
+  $('lista-planes').replaceChildren(...(conNuevo ? [formularioPlan(null)] : []), ...planes.map((p) => formularioPlan(p)));
+}
+CARGAS.planes = async () => { await cargarCatalogo(); pintarPlanes(); };
+$('plan-nuevo').addEventListener('click', () => pintarPlanes(true));
+
+// ——— Auditoría y roles ———
+
+CARGAS.auditoria = async () => {
+  const r = await pedir(`/auditoria?${new URLSearchParams(new FormData($('filtro-auditoria')))}`);
+  if (!r.ok) return;
+  $('filas-auditoria').replaceChildren(...r.eventos.map((e) => el('tr', e.alumno_id ? { onclick: () => abrirAlumno(e.alumno_id) } : {},
+    el('td', {}, fecha(e.fecha)), el('td', { class: 'mono' }, e.tipo), el('td', { class: 'wrap' }, e.detalle),
+    el('td', {}, e.correo ?? '—'), el('td', {}, e.actor), el('td', { class: 'mono' }, e.objeto))));
+};
+$('filtro-auditoria').addEventListener('input', () => { clearTimeout(temporizador); temporizador = setTimeout(CARGAS.auditoria, 250); });
+$('filtro-auditoria').addEventListener('submit', (e) => e.preventDefault());
+
+function pintarRoles(r) {
+  $('lista-roles').replaceChildren(
+    ...r.principales.map((c) => el('article', { class: 'slot' }, el('div', {}, el('b', {}, c), el('div', { class: 'tags' }, el('span', { class: 'tag ok' }, 'ADMIN'), el('span', { class: 'tag plain off' }, 'ADMIN_EMAILS'))))),
+    ...r.roles.map((x) => el('article', { class: 'slot' },
+      el('div', {}, el('b', {}, x.correo), el('div', { class: 'sub' }, `Dado por ${x.por || '—'} el ${fecha(x.creado)}`), el('div', { class: 'tags' }, el('span', { class: 'tag ok' }, x.rol))),
+      el('button', { class: 'btn btn-sm btn-bad', type: 'button', onclick: async () => {
+        if (!(await confirmar('¿Quitar el acceso?', `${x.correo} dejará de poder entrar a la administración.`))) return;
+        const y = await pedir('/roles/eliminar', { correo: x.correo });
+        if (y.ok) pintarRoles(y);
+      } }, 'Quitar'))),
+  );
+}
+CARGAS.roles = async () => { const r = await pedir('/roles'); if (r.ok) pintarRoles(r); };
+$('form-rol').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const r = await pedir('/roles', { correo: f.correo.value, rol: f.rol.value });
+  if (!r.ok) return mostrarError($('error-rol'), r.mensaje);
+  mostrarError($('error-rol'), '');
+  f.reset();
+  pintarRoles(r);
+});
+
+// ——— Inicio ———
+
+function aplicarPermisos(raiz = document) {
+  for (const e of raiz.querySelectorAll('[data-permiso]')) e.hidden = !puede(e.dataset.permiso);
+}
+
+(async () => {
+  const r = await pedir('/yo');
+  if (!r.ok) { $('sin-acceso').hidden = false; return; }
+  yo = r;
+  $('yo-correo').textContent = r.correo;
+  $('yo-rol').textContent = `Rol: ${r.rol}`;
+  aplicarPermisos();
+  await cargarCatalogo();
+  irA(location.hash.slice(1));
+})();

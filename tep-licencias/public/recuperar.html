@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Recuperar contraseña · Trading en Paz</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/css/tep.css">
+  <script type="module" src="/js/acceso.js"></script>
+</head>
+<body>
+  <button class="btn btn-sm theme-corner" type="button" data-tema>Tema claro</button>
+  <main class="auth">
+    <div class="auth-card">
+      <header class="auth-head">
+        <a href="/" aria-label="Volver a Trading en Paz"><img class="ram" src="/assets/img/carnero.png" alt="" width="421" height="301"></a>
+        <h1>Recupera tu contraseña</h1>
+        <p>Te enviamos un enlace para elegir una contraseña nueva.</p>
+      </header>
+      <form class="box" id="form-recuperar" novalidate>
+        <div class="field">
+          <label for="correo">Correo electrónico</label>
+          <input class="input" id="correo" name="correo" type="email" autocomplete="email" inputmode="email" required>
+        </div>
+        <p class="alert bad" id="error" role="alert" hidden></p>
+        <p class="alert ok" id="listo" role="status" hidden></p>
+        <button class="btn btn-gold btn-block" type="submit">Enviar enlace</button>
+      </form>
+      <div class="auth-foot">
+        <p><a href="/">Volver a iniciar sesión</a></p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

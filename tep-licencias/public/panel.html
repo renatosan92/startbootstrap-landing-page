@@ -14,9 +14,9 @@
       <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b><small>Mi espacio</small></span></a>
       <nav aria-label="Secciones">
         <h4>Panel principal</h4>
-        <span class="soon">Inicio <span class="tag dev">Pronto</span></span>
-        <span class="soon">Mis productos <span class="tag dev">Pronto</span></span>
-        <span class="soon">Membresía <span class="tag dev">Pronto</span></span>
+        <a href="#inicio" data-ir="inicio">Inicio</a>
+        <a href="#membresia" data-ir="membresia">Membresía</a>
+        <a href="#licencias" data-ir="licencias">Mis licencias</a>
         <h4>AlgoTEP</h4>
         <a href="#licencia" data-ir="licencia">Mi licencia</a>
         <a href="#instalar" data-ir="instalar">Cómo activarlo</a>
@@ -43,7 +43,7 @@
     <div class="main">
       <header class="topbar">
         <a class="brand" href="/"><img src="/assets/img/logo-trading-en-paz.webp" alt="" width="200" height="149"><span><b>TRADING EN PAZ</b></span></a>
-        <p class="crumb">Mi espacio / <b id="crumb">Mi licencia</b></p>
+        <p class="crumb">Mi espacio / <b id="crumb">Inicio</b></p>
         <div class="topbar-actions">
           <div class="lang" role="group" aria-label="Idioma"><button type="button" data-idioma="es" aria-pressed="true">ES</button><button type="button" data-idioma="en" aria-pressed="false">EN</button><button type="button" data-idioma="pt" aria-pressed="false">PT</button></div>
           <button class="btn btn-sm" type="button" data-tema>Tema claro</button>
@@ -51,7 +51,10 @@
         </div>
       </header>
       <nav class="tabs" aria-label="Secciones">
-        <a href="#licencia" data-ir="licencia">Mi licencia</a>
+        <a href="#inicio" data-ir="inicio">Inicio</a>
+        <a href="#membresia" data-ir="membresia">Membresía</a>
+        <a href="#licencias" data-ir="licencias">Mis licencias</a>
+        <a href="#licencia" data-ir="licencia">AlgoTEP</a>
         <a href="#instalar" data-ir="instalar">Cómo activarlo</a>
         <a href="#descargas" data-ir="descargas">Descargas</a>
         <a href="#cuenta" data-ir="cuenta">Mi cuenta</a>
@@ -59,6 +62,72 @@
 
       <main class="content" id="contenido">
         <p class="skeleton" id="cargando">Cargando tu panel…</p>
+
+        <!-- Inicio -->
+        <section data-vista="inicio" hidden>
+          <div class="grid">
+            <div class="hello c12">
+              <div>
+                <h1 id="bienvenida">Bienvenido</h1>
+                <p>Tu cuenta, tu membresía y las licencias de tus bots.</p>
+              </div>
+              <div class="hello-tags"><span id="placa-inicio" class="plate" hidden></span><span id="estado-cuenta" class="tag"></span></div>
+            </div>
+            <div class="c12" id="avisos"></div>
+
+            <section class="box gold c7" aria-labelledby="t-tiempo">
+              <header><div><h2 id="t-tiempo">Tiempo de tu membresía</h2><p id="tiempo-texto"></p></div></header>
+              <div class="countdown" id="cuenta-atras" aria-live="off">
+                <div><b data-unidad="d">0</b><span>Días</span></div>
+                <div><b data-unidad="h">00</b><span>Horas</span></div>
+                <div><b data-unidad="m">00</b><span>Minutos</span></div>
+                <div><b data-unidad="s">00</b><span>Segundos</span></div>
+              </div>
+              <dl class="kv">
+                <dt>Membresía</dt><dd id="m-plan">—</dd>
+                <dt>Fecha de activación</dt><dd id="m-inicio">—</dd>
+                <dt>Fecha de vencimiento</dt><dd id="m-vence">—</dd>
+                <dt>Tiempo restante</dt><dd id="m-restante">—</dd>
+              </dl>
+            </section>
+
+            <section class="box c5" aria-labelledby="t-mi-cuenta">
+              <header><div><h2 id="t-mi-cuenta">Tu cuenta</h2></div></header>
+              <dl class="kv">
+                <dt>Nombre</dt><dd id="c-nombre"></dd>
+                <dt>Identificador de cuenta</dt><dd class="mono" id="c-uid"></dd>
+                <dt>Correo</dt><dd id="c-correo"></dd>
+                <dt>Tipo de membresía</dt><dd id="c-plan"></dd>
+                <dt>Estado de la cuenta</dt><dd id="c-estado"></dd>
+              </dl>
+            </section>
+
+            <section class="box c12" aria-labelledby="t-resumen-lic">
+              <header><div><h2 id="t-resumen-lic">Tus licencias</h2><p>Se generan solas con tu plan y vencen junto con tu membresía.</p></div><a class="btn btn-sm" href="#licencias" data-ir="licencias">Ver licencias</a></header>
+              <div class="slots" id="resumen-licencias"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- Membresía -->
+        <section data-vista="membresia" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Tu membresía</h1><p>Solo el equipo de Trading en Paz puede cambiar tu plan o tus fechas.</p></div></div>
+            <section class="box c12" aria-labelledby="t-detalle-m">
+              <header><div><h2 id="t-detalle-m">Detalle</h2></div></header>
+              <dl class="kv" id="detalle-membresia"></dl>
+            </section>
+            <div class="c12 plans" id="plan-actual"></div>
+          </div>
+        </section>
+
+        <!-- Mis licencias -->
+        <section data-vista="licencias" hidden>
+          <div class="grid">
+            <div class="hello c12"><div><h1>Mis licencias</h1><p>Cada bot de tu plan tiene su licencia, unida a tu cuenta. No la compartas.</p></div></div>
+            <div class="c12 slots" id="lista-licencias"></div>
+          </div>
+        </section>
 
         <!-- Mi licencia -->
         <section data-vista="licencia" hidden>
@@ -72,10 +141,13 @@
             </div>
 
             <div class="notice warn c12" id="aviso-pausa" role="status" hidden>
-              <div><b>Tu licencia está pausada.</b> AlgoTEP no abre operaciones nuevas, pero sigue gestionando las que ya tengas abiertas. Si crees que es un error, <a href="https://wa.me/573159160952?text=Hola%2C%20mi%20licencia%20aparece%20pausada" target="_blank" rel="noopener">escríbenos por WhatsApp</a>.</div>
+              <div><b>Tu licencia no está activa.</b> <span id="aviso-pausa-motivo"></span> AlgoTEP no abre operaciones nuevas, pero sigue gestionando las que ya tengas abiertas. Si crees que es un error, <a href="https://wa.me/573159160952?text=Hola%2C%20mi%20licencia%20aparece%20pausada" target="_blank" rel="noopener noreferrer">escríbenos por WhatsApp</a>.</div>
+            </div>
+            <div class="notice info c12" id="sin-algotep" role="status" hidden>
+              <div><b>Tu plan no incluye AlgoTEP.</b> <a href="/planes">Mira qué planes lo incluyen</a>.</div>
             </div>
 
-            <section class="box gold c7" aria-labelledby="t-clave">
+            <section class="box gold c7" aria-labelledby="t-clave" data-con-algotep>
               <header><div><h2 id="t-clave">Tu clave de licencia</h2><p>Pégala en AlgoTEP junto con tu correo.</p></div></header>
               <div class="keyrow">
                 <span class="key" id="clave">••••-••••-••••-••••</span>
@@ -91,14 +163,14 @@
               <p class="hint">No compartas tu clave. Si alguien más la usa, ocupará tus cuentas y tendrás que pedirnos una nueva.</p>
             </section>
 
-            <section class="box c5" aria-labelledby="t-uso">
+            <section class="box c5" aria-labelledby="t-uso" data-con-algotep>
               <header><div><h2 id="t-uso">Cuentas en uso</h2><p id="uso-texto"></p></div></header>
               <div class="meter" aria-hidden="true"><i id="uso-barra"></i></div>
               <p class="muted" id="cambios-texto"></p>
               <a class="btn btn-sm" href="#instalar" data-ir="instalar">Cómo activar AlgoTEP</a>
             </section>
 
-            <section class="box c12" aria-labelledby="t-cuentas">
+            <section class="box c12" aria-labelledby="t-cuentas" data-con-algotep>
               <header>
                 <div><h2 id="t-cuentas">Tus cuentas MT5</h2><p>Una cuenta ocupa una plaza desde que AlgoTEP se activa en ella. Libera una para usar AlgoTEP en otra.</p></div>
               </header>
@@ -129,7 +201,7 @@
                 <dt>«PERMITE WEBREQUEST» o «SIN CONEXION»</dt><dd>Revisa el paso 1: la dirección tiene que estar escrita exactamente igual.</dd>
                 <dt>«Esta cuenta se abrió en otra terminal»</dt><dd>AlgoTEP solo opera en una terminal por cuenta. Para usarla en esta, quita AlgoTEP del gráfico y vuelve a ponerlo.</dd>
                 <dt>«PERMISO VENCIDO (REVISA LA HORA DEL PC)»</dt><dd>Pon la fecha y la hora de Windows en automático y espera un minuto.</dd>
-                <dt>Otra cosa</dt><dd><a href="https://wa.me/573159160952?text=Hola%2C%20necesito%20ayuda%20con%20AlgoTEP" target="_blank" rel="noopener">Escríbenos por WhatsApp</a> con una captura del panel del EA.</dd>
+                <dt>Otra cosa</dt><dd><a href="https://wa.me/573159160952?text=Hola%2C%20necesito%20ayuda%20con%20AlgoTEP" target="_blank" rel="noopener noreferrer">Escríbenos por WhatsApp</a> con una captura del panel del EA.</dd>
               </dl>
             </section>
           </div>
@@ -140,7 +212,7 @@
           <div class="grid">
             <div class="hello c12"><div><h1>Descargas</h1><p>AlgoTEP y los SET files para XAUUSD. Descarga siempre la última versión desde aquí.</p></div></div>
             <div class="notice warn c12" id="descargas-pausa" role="status" hidden>
-              <div><b>Tu licencia está pausada.</b> Las descargas vuelven cuando se reactive.</div>
+              <div><b>Tu licencia de AlgoTEP no está activa.</b> Las descargas vuelven cuando se reactive.</div>
             </div>
             <section class="box gold c12" aria-labelledby="t-ea" id="caja-ea" hidden>
               <header>

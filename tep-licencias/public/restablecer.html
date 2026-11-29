@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Nueva contraseña · Trading en Paz</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png">
+  <link rel="stylesheet" href="/css/tep.css">
+  <script type="module" src="/js/acceso.js"></script>
+</head>
+<body>
+  <button class="btn btn-sm theme-corner" type="button" data-tema>Tema claro</button>
+  <main class="auth">
+    <div class="auth-card">
+      <header class="auth-head">
+        <a href="/" aria-label="Volver a Trading en Paz"><img class="ram" src="/assets/img/carnero.png" alt="" width="421" height="301"></a>
+        <h1>Elige tu contraseña nueva</h1>
+        <p>Al guardarla se cierra la sesión en tus otros equipos.</p>
+      </header>
+      <form class="box" id="form-restablecer" novalidate>
+        <div class="field">
+          <label for="contrasena">Contraseña nueva</label>
+          <div class="pass">
+            <input class="input" id="contrasena" name="contrasena" type="password" autocomplete="new-password" minlength="10" required>
+            <button type="button" aria-pressed="false">Mostrar</button>
+          </div>
+          <p class="hint">Al menos 10 caracteres.</p>
+        </div>
+        <div class="field">
+          <label for="repetir">Confirma la contraseña</label>
+          <div class="pass">
+            <input class="input" id="repetir" name="repetir" type="password" autocomplete="new-password" required>
+            <button type="button" aria-pressed="false">Mostrar</button>
+          </div>
+        </div>
+        <p class="alert bad" id="error" role="alert" hidden></p>
+        <button class="btn btn-gold btn-block" type="submit">Guardar y entrar</button>
+      </form>
+      <div class="auth-foot">
+        <p>¿El enlace venció? <a href="/recuperar">Pide uno nuevo</a></p>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
