@@ -3,3 +3,4 @@ claves/
 .wrangler/
 .dev.vars
 public/descargas/
+__pycache__/

@@ -1,5 +1,5 @@
--- Base de datos D1 de Trading en Paz: alumnos, licencias de AlgoTEP y sesiones.
--- Se aplica una vez con: npx wrangler d1 execute tep-db --remote --file=schema.sql
+-- Migración 0001: tablas originales de tep-licencias (alumnos, cuentas MT5, sesiones, intentos y eventos).
+-- Se aplica con: npm run db:migrar
 
 CREATE TABLE IF NOT EXISTS alumnos (
   id            INTEGER PRIMARY KEY,

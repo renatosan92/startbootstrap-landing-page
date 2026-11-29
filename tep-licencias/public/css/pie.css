@@ -1,0 +1,29 @@
+/* GlobalFooter de Trading en Paz. Sirve igual en la portada (Bootstrap) y en las páginas de tep.css.
+   El body pasa a columna: en páginas cortas el pie queda al fondo de la pantalla y en las largas, después del contenido. */
+
+html { min-height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+body > * { flex-shrink: 0; }
+
+.tep-pie {
+  margin-top: auto;
+  border-top: 1px solid rgba(180, 142, 224, .22);
+  background: rgba(15, 6, 24, .72);
+  color: #b9b1c6;
+  font: 13px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+}
+.tep-pie-in { max-width: 920px; margin: 0 auto; padding: 22px 16px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 10px; }
+.tep-pie p { margin: 0; }
+.tep-pie-aviso strong { color: #faf7ff; }
+.tep-pie-copy { color: #8a7f9a; }
+.tep-pie a { color: #f5dfaa; text-decoration: none; }
+.tep-pie a:hover, .tep-pie a:focus-visible { text-decoration: underline; }
+
+:root[data-theme="light"] .tep-pie { background: #ffffff; border-top-color: #e3dcec; color: #6c6178; }
+:root[data-theme="light"] .tep-pie-aviso strong { color: #1d1429; }
+:root[data-theme="light"] .tep-pie a { color: #8a5d10; }
+
+@media (max-width: 575px) {
+  .tep-pie { text-align: left; font-size: 12.5px; }
+}

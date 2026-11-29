@@ -3,12 +3,23 @@
 
 import { DatabaseSync } from 'node:sqlite';
 import { generateKeyPairSync, createSign } from 'node:crypto';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+
+const CARPETA_MIGRACIONES = new URL('../migrations/', import.meta.url);
+export const MIGRACIONES = readdirSync(CARPETA_MIGRACIONES).filter((f) => f.endsWith('.sql')).sort();
+
+// Aplica las migraciones en orden, cada una en su transacción, como "wrangler d1 migrations apply".
+export function migrar(db, hasta = MIGRACIONES.length) {
+  for (const f of MIGRACIONES.slice(0, hasta)) {
+    db.exec('BEGIN');
+    try { db.exec(readFileSync(new URL(f, CARPETA_MIGRACIONES), 'utf8')); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+  }
+}
 
 export function crearEntorno() {
   function d1() {
     const db = new DatabaseSync(':memory:');
-    db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
+    migrar(db);
     const stmt = (sql, args = []) => ({
       bind: (...a) => stmt(sql, a),
       first: async () => db.prepare(sql).get(...args) ?? null,
@@ -29,7 +40,7 @@ export function crearEntorno() {
     fetch: async (req) => {
       const p = new URL(req.url).pathname;
       const f = new URL(`../public${p === '/' ? '/index.html' : p.endsWith('.html') || p.includes('.') ? p : `${p}.html`}`, import.meta.url);
-      const tipos = { css: 'text/css', js: 'text/javascript', png: 'image/png', webp: 'image/webp', html: 'text/html; charset=utf-8' };
+      const tipos = { json: 'application/json', css: 'text/css', js: 'text/javascript', png: 'image/png', webp: 'image/webp', html: 'text/html; charset=utf-8' };
       const ext = f.pathname.split('.').pop();
       return existsSync(f) ? new Response(readFileSync(f), { headers: { 'content-type': tipos[ext] ?? 'application/octet-stream' } }) : new Response('No existe', { status: 404 });
     },
@@ -43,12 +54,21 @@ export function crearEntorno() {
     DB: d1(), ASSETS: assets,
     RSA_PRIVATE_KEY: rsa.privateKey, CLAVES_SECRET: 'secreto-de-prueba',
     ACCESS_TEAM: 'tep', ACCESS_AUD: 'aud-prueba', ADMIN_EMAILS: 'admin@tep.test',
+    RESEND_API_KEY: 're_prueba', CORREO_REMITENTE: 'Trading en Paz <hola@tep.test>',
   };
 
+  // Correos enviados (Resend simulado). Las pruebas leen aquí los enlaces de verificación y de restablecer.
+  const correos = [];
   const fetchOriginal = globalThis.fetch;
-  globalThis.fetch = async (u, ...r) => (String(u) === 'https://tep.cloudflareaccess.com/cdn-cgi/access/certs'
-    ? new Response(JSON.stringify({ keys: [accessJwk] }))
-    : fetchOriginal(u, ...r));
+  globalThis.fetch = async (u, opciones, ...r) => {
+    if (String(u) === 'https://tep.cloudflareaccess.com/cdn-cgi/access/certs') return new Response(JSON.stringify({ keys: [accessJwk] }));
+    if (String(u) === 'https://api.resend.com/emails') {
+      const c = JSON.parse(opciones.body);
+      correos.push({ para: c.to[0], asunto: c.subject, texto: c.text });
+      return new Response('{"id":"x"}');
+    }
+    return fetchOriginal(u, opciones, ...r);
+  };
 
   const b64u = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
   function jwt(email, aud = 'aud-prueba') {
@@ -56,5 +76,5 @@ export function crearEntorno() {
     const s = createSign('RSA-SHA256'); s.update(cuerpo);
     return `${cuerpo}.${s.sign(access.privateKey).toString('base64url')}`;
   }
-  return { env, rsa, jwt };
+  return { env, rsa, jwt, correos };
 }

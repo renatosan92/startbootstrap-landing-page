@@ -1,4 +1,4 @@
-// Utilidades compartidas: respuestas JSON, aleatorios, hashes y contraseñas.
+// Utilidades compartidas: respuestas JSON, aleatorios, hashes, contraseñas y el historial de auditoría.
 
 const enc = new TextEncoder();
 
@@ -81,8 +81,20 @@ export async function leerJson(request) {
   }
 }
 
-export async function registrarEvento(env, alumnoId, tipo, detalle = '') {
-  await env.DB.prepare('INSERT INTO eventos (alumno_id, tipo, detalle, fecha) VALUES (?, ?, ?, ?)')
-    .bind(alumnoId, tipo, String(detalle).slice(0, 300), ahora())
-    .run();
+// Identificador público aleatorio, por ejemplo TEP-3F9A1C0B7D (cuentas) o LIC-… (licencias).
+export const idPublico = (prefijo) => `${prefijo}-${aleatorioHex(5).toUpperCase()}`;
+
+export const textoCorto = (v, max = 120) => String(v ?? '').trim().slice(0, max);
+
+const DIA = 86400;
+export const dias = (n) => n * DIA;
+
+// Historial de auditoría. actor: correo del administrador, «alumno» o «sistema». objeto: lo que cambió (p. ej. licencia:LIC-…).
+export function eventoSql(env, { alumno = null, tipo, detalle = '', actor = 'sistema', objeto = '' }) {
+  return env.DB.prepare('INSERT INTO eventos (alumno_id, tipo, detalle, fecha, actor, objeto) VALUES (?, ?, ?, ?, ?, ?)')
+    .bind(alumno, tipo, String(detalle).slice(0, 300), ahora(), String(actor).slice(0, 120), String(objeto).slice(0, 80));
+}
+
+export async function registrarEvento(env, evento) {
+  await eventoSql(env, evento).run();
 }

@@ -4,7 +4,6 @@
 import { createVerify } from 'node:crypto';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { PLANES } from '../src/licencias.js';
 import { crearEntorno } from './entorno.mjs';
 
 const { env, rsa, jwt } = crearEntorno();
@@ -67,10 +66,10 @@ await prueba('admin da de alta por lista', async () => {
   codigo = ana.codigo; alumnoId = ana.id;
 });
 
-await prueba('el panel sin sesión redirige a entrar', async () => {
+await prueba('el panel sin sesión redirige a la portada, donde está el inicio de sesión', async () => {
   const r = await llamar('/panel');
   assert.equal(r.status, 302);
-  assert.equal(r.headers.get('location'), `${ORIGEN}/entrar`);
+  assert.equal(r.headers.get('location'), `${ORIGEN}/`);
 });
 
 await prueba('crear cuenta exige el código de alta', async () => {
@@ -135,8 +134,8 @@ await prueba('ELITE no puede activar una segunda cuenta', async () => {
 });
 
 await prueba('ELITE y GOAT permiten 1 cuenta MT5', async () => {
-  assert.equal(PLANES.ELITE.cuentas, 1);
-  assert.equal(PLANES.GOAT.cuentas, 1);
+  const { results } = await env.DB.prepare("SELECT codigo, max_cuentas FROM planes WHERE codigo IN ('ELITE', 'GOAT')").all();
+  assert.deepEqual(results.map((p) => p.max_cuentas), [1, 1]);
 });
 
 await prueba('renovar devuelve un permiso nuevo; la otra terminal pierde la sesión', async () => {
@@ -190,18 +189,22 @@ await prueba('pausar la licencia corta el EA; reactivar lo devuelve', async () =
   await llamar(`/api/admin/alumnos/${alumnoId}/pausar`, { metodo: 'POST', admin: ADMIN, body: {} });
   r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
   assert.equal(r.data.codigo, 'PAUSADA');
-  assert.equal((await llamar('/api/yo')).data.licencia.estado, 'pausada');
+  assert.equal((await llamar('/api/yo')).data.licencia.estado, 'SUSPENDIDA');
   assert.equal((await worker.fetch(new Request(`${ORIGEN}/descargas/AlgoTEP.ex5`, { headers: { cookie } }), env)).status, 403);
   await llamar(`/api/admin/alumnos/${alumnoId}/reactivar`, { metodo: 'POST', admin: ADMIN, body: {} });
   r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
   assert.equal(r.status, 200);
 });
 
-await prueba('nueva clave invalida la anterior', async () => {
+await prueba('nueva clave invalida la anterior (queda revocada) y la nueva funciona', async () => {
   await llamar(`/api/admin/alumnos/${alumnoId}/nueva-clave`, { metodo: 'POST', admin: ADMIN, body: {} });
-  const r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
-  assert.equal(r.data.codigo, 'CLAVE');
-  assert.notEqual((await llamar('/api/yo')).data.licencia.clave, clave);
+  let r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave } });
+  assert.equal(r.data.codigo, 'REVOCADA');
+  const nueva = (await llamar('/api/yo')).data.licencia.clave;
+  assert.notEqual(nueva, clave);
+  r = await llamar('/v1/activar', { metodo: 'POST', origen: null, sinCookie: true, body: { ...datosEA, clave: nueva } });
+  assert.equal(r.status, 200);
+  clave = nueva;
 });
 
 await prueba('cambiar contraseña cierra las demás sesiones', async () => {
@@ -225,7 +228,7 @@ await prueba('5 intentos fallidos bloquean la entrada 15 minutos', async () => {
 });
 
 await prueba('las páginas llevan cabeceras de seguridad', async () => {
-  const r = await llamar('/entrar');
+  const r = await llamar('/');
   assert.equal(r.status, 200);
   assert.match(r.headers.get('content-security-policy'), /frame-ancestors 'none'/);
 });
