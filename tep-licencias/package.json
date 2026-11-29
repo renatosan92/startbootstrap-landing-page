@@ -11,7 +11,7 @@
     "db:migrar:local": "wrangler d1 migrations apply tep-db --local",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "test": "node --experimental-sqlite test/run.mjs",
+    "test": "node --experimental-sqlite test/run.mjs && node --experimental-sqlite test/plataforma.mjs && node --experimental-sqlite test/migraciones.mjs && node --experimental-sqlite test/pie.mjs",
     "test:ea": "node test/ea-rsa.mjs"
   },
   "devDependencies": {

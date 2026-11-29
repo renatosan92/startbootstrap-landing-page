@@ -16,25 +16,27 @@ export function migrar(db, hasta = MIGRACIONES.length) {
   }
 }
 
+// D1 simulado sobre una base node:sqlite: la misma interfaz (prepare/bind/first/all/run y batch en una transacción).
+export function d1Sobre(db) {
+  const stmt = (sql, args = []) => ({
+    bind: (...a) => stmt(sql, a),
+    first: async () => db.prepare(sql).get(...args) ?? null,
+    all: async () => ({ results: db.prepare(sql).all(...args) }),
+    run: async () => db.prepare(sql).run(...args),
+  });
+  return {
+    prepare: (sql) => stmt(sql),
+    batch: async (stmts) => {
+      db.exec('BEGIN');
+      try { for (const s of stmts) await s.run(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
+    },
+    raw: db,
+  };
+}
+
 export function crearEntorno() {
-  function d1() {
-    const db = new DatabaseSync(':memory:');
-    migrar(db);
-    const stmt = (sql, args = []) => ({
-      bind: (...a) => stmt(sql, a),
-      first: async () => db.prepare(sql).get(...args) ?? null,
-      all: async () => ({ results: db.prepare(sql).all(...args) }),
-      run: async () => db.prepare(sql).run(...args),
-    });
-    return {
-      prepare: (sql) => stmt(sql),
-      batch: async (stmts) => {
-        db.exec('BEGIN');
-        try { for (const s of stmts) await s.run(); db.exec('COMMIT'); } catch (e) { db.exec('ROLLBACK'); throw e; }
-      },
-      raw: db,
-    };
-  }
+  const db = new DatabaseSync(':memory:');
+  migrar(db);
 
   const assets = {
     fetch: async (req) => {
@@ -51,7 +53,7 @@ export function crearEntorno() {
   const accessJwk = { ...access.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256' };
 
   const env = {
-    DB: d1(), ASSETS: assets,
+    DB: d1Sobre(db), ASSETS: assets,
     RSA_PRIVATE_KEY: rsa.privateKey, CLAVES_SECRET: 'secreto-de-prueba',
     ACCESS_TEAM: 'tep', ACCESS_AUD: 'aud-prueba', ADMIN_EMAILS: 'admin@tep.test',
     RESEND_API_KEY: 're_prueba', CORREO_REMITENTE: 'Trading en Paz <hola@tep.test>',
