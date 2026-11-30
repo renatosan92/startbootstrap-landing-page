@@ -1,4 +1,4 @@
-// Portada y página de planes: inicio de sesión (con «recordar mi sesión») y tarjetas de los planes.
+// Portada y página de planes: inicio de sesión (con «recordar mi sesión») en la portada y tarjetas en /planes.
 
 import { api, iniciarContrasenas, iniciarTema, mostrarError, ocupado } from './comun.js';
 import { pintarPlanes } from './planes.js';
