@@ -45,10 +45,11 @@ Sin `RESEND_API_KEY` el sitio funciona, pero nadie recibe el correo de confirmac
 
 `/admin` pasa por Cloudflare Access y el servidor vuelve a comprobar el correo. Con `SOLO_ADMIN_EMAILS = "1"` (lo que trae `wrangler.toml`) solo entran los correos de `ADMIN_EMAILS`, aunque haya roles guardados.
 
-Para que solo entres tú y solo desde tu PC, en Cloudflare Zero Trust:
+Acceso elegido por RenatoSan (30 nov 2026): solo desde su PC (regla de dispositivo en Access) más el candado del servidor (`SOLO_ADMIN_EMAILS`). En Cloudflare Zero Trust:
 
-1. Access › Applications › la app de `tradingenpaz.com/admin` (y `/api/admin`): política Allow con *Emails* = tu correo y nada más.
-2. En esa misma política, *Require* › *Device posture*: instala Cloudflare WARP en tu PC, conéctalo a tu equipo de Zero Trust y crea una regla de posture con el número de serie de tu PC. Otro equipo con tu correo no pasa.
+1. Settings › WARP Client: instala Cloudflare WARP en tu PC e inicia sesión con tu equipo de Zero Trust.
+2. Settings › WARP Client › Device posture: añade una regla *Serial number* con el número de serie de tu PC.
+3. Access › Applications › la app de `tradingenpaz.com/admin` (cubre también `/api/admin`): política Allow que exija esa regla de dispositivo. Access te seguirá pidiendo entrar con tu correo una vez, porque el servidor lo usa para comprobar `ADMIN_EMAILS`.
 
 En la lista de Estudiantes ves el correo, la cuenta, el tiempo que le queda de membresía y la licencia de cada persona, y cambias ELITE/GOAT desde la misma fila. Las fechas se conservan, las licencias se ajustan al plan y el cambio queda en Auditoría con quién lo hizo.
 
