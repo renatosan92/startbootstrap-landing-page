@@ -337,3 +337,5 @@ td.wrap { white-space: normal; min-width: 220px; }
   .countdown { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters .input, .filters input.input { width: 100%; min-width: 0; }
 }
+.bad-text { color: var(--bad); font-weight: 600; }
+.input.input-sm { height: 36px; min-width: 110px; width: auto; padding: 0 10px; font-size: 13px; }

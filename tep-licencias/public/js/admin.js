@@ -119,12 +119,41 @@ CARGAS.alumnos = async () => {
   $('filas').replaceChildren(...r.alumnos.map((a) => el('tr', { onclick: () => abrirAlumno(a.id) },
     el('td', {}, el('b', {}, a.nombre || '—'), el('div', { class: 'faint' }, a.correo)),
     el('td', { class: 'mono' }, a.uid),
-    el('td', {}, placa(a.plan)),
+    el('td', {}, puede('membresias') ? selectorPlan(a) : placa(a.plan)),
     el('td', {}, a.plan ? etiqueta(a.membresia) : etiqueta(null)),
-    el('td', {}, a.vence ? fecha(a.vence) : (a.plan ? 'No vence' : '—')),
-    el('td', {}, String(a.licencias_activas)),
+    el('td', {}, tiempoRestante(a.vence, a.plan, r.ahora)),
+    el('td', {}, a.licencia_id ? [el('div', { class: 'mono' }, a.licencia_id), el('div', { class: 'faint' }, `${a.licencia_bot} · ${a.licencia_estado.toLowerCase()}`)] : el('span', { class: 'faint' }, 'Sin licencia')),
     el('td', {}, etiqueta(a.estado), a.verificado ? null : el('span', { class: 'tag plain warn' }, a.codigo_alta ? `código ${a.codigo_alta}` : 'sin verificar')))));
 };
+
+function tiempoRestante(vence, plan, t) {
+  if (!plan) return '—';
+  if (!vence) return 'No vence';
+  const s = vence - t;
+  if (s <= 0) return el('span', { class: 'bad-text' }, `Venció el ${fecha(vence)}`);
+  const d = Math.floor(s / 86400);
+  return [el('b', {}, d >= 1 ? `${d} ${d === 1 ? 'día' : 'días'}` : `${Math.max(1, Math.floor(s / 3600))} h`), el('div', { class: 'faint' }, `hasta el ${fecha(vence)}`)];
+}
+
+// Cambia ELITE ↔ GOAT desde la lista; las fechas se conservan y el cambio queda en la auditoría.
+function selectorPlan(a) {
+  const s = el('select', { class: 'input input-sm', 'aria-label': `Plan de ${a.nombre || a.correo}`, onclick: (e) => e.stopPropagation() },
+    ...(a.plan ? [] : [el('option', { value: '' }, 'Sin plan')]),
+    ...planes.filter((p) => p.publico || p.codigo === a.plan).map((p) => el('option', { value: p.codigo }, p.nombre)));
+  s.value = a.plan ?? '';
+  s.addEventListener('change', async () => {
+    const nuevo = s.value;
+    if (!nuevo || nuevo === a.plan) return;
+    if (!(await confirmar(`¿Pasar a ${nuevo}?`, `${a.nombre || a.correo} pasa de ${a.plan || 'sin plan'} a ${nuevo}. Sus licencias se ajustan al plan nuevo y el cambio queda en la auditoría.`))) { s.value = a.plan ?? ''; return; }
+    s.disabled = true;
+    const r = await pedir(`/alumnos/${a.id}/plan`, { plan: nuevo });
+    s.disabled = false;
+    if (!r.ok) { s.value = a.plan ?? ''; return aviso(r.mensaje); }
+    aviso(`${a.nombre || a.correo} ahora es ${nuevo}`);
+    CARGAS.alumnos();
+  });
+  return s;
+}
 $('filtro-alumnos').addEventListener('input', () => { clearTimeout(temporizador); temporizador = setTimeout(CARGAS.alumnos, 250); });
 $('filtro-alumnos').addEventListener('submit', (e) => e.preventDefault());
 
@@ -467,6 +496,8 @@ $('filtro-auditoria').addEventListener('input', () => { clearTimeout(temporizado
 $('filtro-auditoria').addEventListener('submit', (e) => e.preventDefault());
 
 function pintarRoles(r) {
+  $('solo-principales').hidden = !r.soloPrincipales;
+  $('form-rol').querySelector('[type=submit]').disabled = Boolean(r.soloPrincipales);
   $('lista-roles').replaceChildren(
     ...r.principales.map((c) => el('article', { class: 'slot' }, el('div', {}, el('b', {}, c), el('div', { class: 'tags' }, el('span', { class: 'tag ok' }, 'ADMIN'), el('span', { class: 'tag plain off' }, 'ADMIN_EMAILS'))))),
     ...r.roles.map((x) => el('article', { class: 'slot' },

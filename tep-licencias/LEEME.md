@@ -7,7 +7,7 @@ Un solo Worker de Cloudflare (`tep-web`) sirve el sitio (inicio con login y plan
 Necesitas Node 22.
 
 ```
-npm test                                         # 55 pruebas: servidor, plataforma, migraciones y pie global
+npm test                                         # 57 pruebas: servidor, plataforma, migraciones y pie global
 npm run test:ea                                  # firma RSA de AlgoTEP_Licencia.mqh (necesita g++, por ejemplo en WSL)
 node --experimental-sqlite test/local.mjs        # abre http://localhost:8787
 ```
@@ -43,13 +43,20 @@ Sin `RESEND_API_KEY` el sitio funciona, pero nadie recibe el correo de confirmac
 
 ## Administración y roles
 
-`/admin` pasa por Cloudflare Access. Los correos de `ADMIN_EMAILS` siempre son ADMIN. Desde la sección Roles se agregan más personas:
+`/admin` pasa por Cloudflare Access y el servidor vuelve a comprobar el correo. Con `SOLO_ADMIN_EMAILS = "1"` (lo que trae `wrangler.toml`) solo entran los correos de `ADMIN_EMAILS`, aunque haya roles guardados.
+
+Para que solo entres tú y solo desde tu PC, en Cloudflare Zero Trust:
+
+1. Access › Applications › la app de `tradingenpaz.com/admin` (y `/api/admin`): política Allow con *Emails* = tu correo y nada más.
+2. En esa misma política, *Require* › *Device posture*: instala Cloudflare WARP en tu PC, conéctalo a tu equipo de Zero Trust y crea una regla de posture con el número de serie de tu PC. Otro equipo con tu correo no pasa.
+
+En la lista de Estudiantes ves el correo, la cuenta, el tiempo que le queda de membresía y la licencia de cada persona, y cambias ELITE/GOAT desde la misma fila. Las fechas se conservan, las licencias se ajustan al plan y el cambio queda en Auditoría con quién lo hizo.
+
+Si algún día quieres dar acceso a otras personas, quita `SOLO_ADMIN_EMAILS`, permite sus correos en Access y dales un rol desde Roles:
 
 - ADMIN: todo, incluidos bots, planes y roles.
 - SOPORTE: alumnos, membresías y licencias.
 - LECTURA: solo ver.
-
-Cada persona nueva también tiene que estar permitida en la política de Access de `/admin`. Todo cambio queda en Auditoría con quién lo hizo.
 
 Eliminar un alumno no borra filas: la cuenta pasa a ELIMINADA, se anonimizan correo y nombre, se revocan sus licencias y se conserva el historial.
 

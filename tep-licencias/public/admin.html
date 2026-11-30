@@ -65,6 +65,25 @@
         <!-- Estudiantes -->
         <section data-vista="alumnos" hidden>
           <div class="grid">
+            <section class="box c12" aria-labelledby="t-alumnos">
+              <header><div><h2 id="t-alumnos">Estudiantes</h2><p id="total"></p></div></header>
+              <form class="filters" id="filtro-alumnos">
+                <label class="sr" for="buscar">Buscar</label>
+                <input class="input" id="buscar" name="q" type="search" placeholder="Buscar por nombre, correo o cuenta">
+                <label class="sr" for="f-estado">Estado de la cuenta</label>
+                <select class="input" id="f-estado" name="estado"><option value="">Cualquier cuenta</option><option value="ACTIVA">Activas</option><option value="PENDIENTE">Pendientes</option><option value="SUSPENDIDA">Suspendidas</option><option value="DESACTIVADA">Desactivadas</option></select>
+                <label class="sr" for="f-plan">Plan</label>
+                <select class="input" id="f-plan" name="plan" data-planes="todos"></select>
+                <label class="sr" for="f-membresia">Membresía</label>
+                <select class="input" id="f-membresia" name="membresia"><option value="">Cualquier membresía</option><option value="ACTIVA">Activa</option><option value="VENCIDA">Vencida</option><option value="PENDIENTE">Pendiente</option><option value="SUSPENDIDA">Suspendida</option></select>
+              </form>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Estudiante y correo</th><th>Cuenta</th><th>Plan</th><th>Membresía</th><th>Tiempo restante</th><th>Licencia</th><th>Estado</th></tr></thead>
+                  <tbody id="filas"></tbody>
+                </table>
+              </div>
+            </section>
             <section class="box c5" aria-labelledby="t-alta" data-permiso="alumnos">
               <header><div><h2 id="t-alta">Crear cuenta de estudiante</h2><p>Recibe un código de alta para crear su contraseña. Con plan, sus licencias se generan solas.</p></div></header>
               <form class="form-grid" id="form-alta" novalidate>
@@ -88,26 +107,6 @@
                 <p class="muted">Envía a cada estudiante su código de alta y el enlace <span class="mono">tradingenpaz.com/crear-cuenta</span>.</p>
                 <div class="codes" id="codigos"></div>
                 <button class="btn btn-sm" type="button" id="copiar-codigos">Copiar todos</button>
-              </div>
-            </section>
-
-            <section class="box c12" aria-labelledby="t-alumnos">
-              <header><div><h2 id="t-alumnos">Estudiantes</h2><p id="total"></p></div></header>
-              <form class="filters" id="filtro-alumnos">
-                <label class="sr" for="buscar">Buscar</label>
-                <input class="input" id="buscar" name="q" type="search" placeholder="Buscar por nombre, correo o cuenta">
-                <label class="sr" for="f-estado">Estado de la cuenta</label>
-                <select class="input" id="f-estado" name="estado"><option value="">Cualquier cuenta</option><option value="ACTIVA">Activas</option><option value="PENDIENTE">Pendientes</option><option value="SUSPENDIDA">Suspendidas</option><option value="DESACTIVADA">Desactivadas</option></select>
-                <label class="sr" for="f-plan">Plan</label>
-                <select class="input" id="f-plan" name="plan" data-planes="todos"></select>
-                <label class="sr" for="f-membresia">Membresía</label>
-                <select class="input" id="f-membresia" name="membresia"><option value="">Cualquier membresía</option><option value="ACTIVA">Activa</option><option value="VENCIDA">Vencida</option><option value="PENDIENTE">Pendiente</option><option value="SUSPENDIDA">Suspendida</option></select>
-              </form>
-              <div class="table-wrap">
-                <table>
-                  <thead><tr><th>Estudiante</th><th>Cuenta</th><th>Plan</th><th>Membresía</th><th>Vence</th><th>Licencias</th><th>Estado</th></tr></thead>
-                  <tbody id="filas"></tbody>
-                </table>
               </div>
             </section>
           </div>
@@ -209,6 +208,7 @@
             </section>
             <section class="box c7" aria-labelledby="t-roles">
               <header><div><h2 id="t-roles">Quién tiene acceso</h2></div></header>
+              <p class="notice info" id="solo-principales" hidden>El acceso está cerrado a los correos de ADMIN_EMAILS. Los roles de abajo no dan entrada mientras siga así.</p>
               <div class="slots" id="lista-roles"></div>
             </section>
           </div>
