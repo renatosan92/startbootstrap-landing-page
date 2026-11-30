@@ -44,8 +44,9 @@ CORREO_REMITENTE = "Trading en Paz <hola@tradingenpaz.com>"
 # crons = ["*/15 * * * *"]
 
 # Entorno de prueba: tep-web-prueba.<tu subdominio>.workers.dev, sin dominio propio y con su propia base (tep-db-prueba).
-# Se publica con "npx wrangler deploy --env prueba". ADMIN_EMAILS, ACCESS_TEAM, ACCESS_AUD y CLAVES_SECRET van como
-# secretos del entorno ("npx wrangler secret put NOMBRE --env prueba"), así no quedan en el repositorio.
+# Se publica con "npx wrangler deploy --env prueba" (en Workers Builds, ese es el comando de despliegue, con ruta tep-licencias).
+# ADMIN_EMAILS y CLAVES_SECRET van como secretos del Worker (panel de Cloudflare o "npx wrangler secret put NOMBRE --env prueba"),
+# así no quedan en el repositorio. ACCESS_AUD se agrega abajo cuando exista la aplicación de Access.
 # Sin RESEND_API_KEY no salen correos: el dueño confirma la cuenta con «Marcar correo verificado» en /admin.
 [env.prueba]
 name = "tep-web-prueba"
@@ -59,3 +60,5 @@ database_id = "ad010518-0bbf-4512-a92b-05fedad199bf"
 
 [env.prueba.vars]
 SOLO_ADMIN_EMAILS = "1"
+# Equipo de Zero Trust de la cuenta de prueba (tepazprueba.cloudflareaccess.com).
+ACCESS_TEAM = "tepazprueba"
