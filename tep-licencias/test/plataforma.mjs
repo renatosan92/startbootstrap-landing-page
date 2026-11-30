@@ -366,5 +366,33 @@ await prueba('eliminar la cuenta borra los datos personales, revoca las licencia
   assert.equal(filas("SELECT COUNT(*) AS n FROM alumnos WHERE correo = 'sofia@tep.test' AND estado = 'PENDIENTE'")[0].n, 1, 'el correo queda libre');
 });
 
+await prueba('lista del dueño: correo, tiempo restante y licencia; el cambio ELITE/GOAT queda en la auditoría', async () => {
+  const lista = (await adm('/alumnos')).data;
+  const pablo = lista.alumnos.find((a) => a.correo === 'pablo@tep.test');
+  assert.ok(lista.ahora > 0, 'trae la hora del servidor para el tiempo restante');
+  assert.match(pablo.licencia_id, /^LIC-/);
+  assert.equal(pablo.licencia_bot, 'AlgoTEP');
+  assert.equal(pablo.licencia_estado, 'ACTIVA');
+  const otro = pablo.plan === 'GOAT' ? 'ELITE' : 'GOAT';
+  const r = await adm(`/alumnos/${pablo.id}/plan`, { plan: otro });
+  assert.equal(r.status, 200);
+  assert.equal(r.data.membresia.plan, otro);
+  assert.equal(r.data.membresia.vence, pablo.vence, 'las fechas se conservan');
+  const eventos = (await adm(`/auditoria?alumno=${pablo.id}`)).data.eventos;
+  assert.ok(eventos.some((e) => e.tipo === 'membresia_cambio_plan' && e.actor === 'admin@tep.test'));
+});
+
+await prueba('SOLO_ADMIN_EMAILS: solo entran los correos de ADMIN_EMAILS, aunque haya roles guardados', async () => {
+  env.SOLO_ADMIN_EMAILS = '1';
+  try {
+    assert.equal((await admin.llamar('/api/admin/alumnos', { admin: jwt('soporte@tep.test') })).status, 403);
+    assert.equal((await adm('/alumnos')).status, 200);
+    assert.equal((await adm('/roles')).data.soloPrincipales, true);
+    assert.equal((await adm('/roles', { correo: 'otro@tep.test', rol: 'LECTURA' })).data.codigo, 'ROL');
+  } finally {
+    delete env.SOLO_ADMIN_EMAILS;
+  }
+});
+
 tiempo.reiniciar();
 fin();

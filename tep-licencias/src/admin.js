@@ -61,11 +61,15 @@ async function correoDeAccess(request, env) {
   }
 }
 
+// Con SOLO_ADMIN_EMAILS = "1" solo entran los correos de ADMIN_EMAILS: la tabla de roles no da acceso a nadie más.
+const soloPrincipales = (env) => String(env.SOLO_ADMIN_EMAILS ?? '') === '1';
+
 export async function adminDe(request, env) {
   const correo = await correoDeAccess(request, env);
   if (!correo) return null;
   const principales = String(env.ADMIN_EMAILS ?? '').split(',').map(normalizarCorreo).filter(Boolean);
   if (principales.includes(correo)) return { correo, rol: 'ADMIN' };
+  if (soloPrincipales(env)) return null;
   const fila = await env.DB.prepare('SELECT rol FROM admins WHERE correo = ?').bind(correo).first();
   return fila ? { correo, rol: fila.rol } : null;
 }
@@ -102,13 +106,16 @@ async function listarAlumnos(env, url) {
     `SELECT a.id, a.uid, a.correo, a.nombre, a.estado, a.verificado, a.creado, a.pass_hash IS NOT NULL AS registrado, a.codigo_alta,
             m.plan, m.estado AS membresia, m.vence,
             (SELECT COUNT(*) FROM cuentas c WHERE c.alumno_id = a.id AND c.liberada IS NULL) AS cuentas,
-            (SELECT COUNT(*) FROM licencias l WHERE l.alumno_id = a.id AND l.estado = 'ACTIVA') AS licencias_activas
+            (SELECT COUNT(*) FROM licencias l WHERE l.alumno_id = a.id AND l.estado = 'ACTIVA') AS licencias_activas,
+            li.id AS licencia_id, li.estado AS licencia_estado, b.nombre AS licencia_bot
        FROM alumnos a LEFT JOIN membresias m ON m.alumno_id = a.id
+       LEFT JOIN licencias li ON li.id = (SELECT l2.id FROM licencias l2 WHERE l2.alumno_id = a.id AND l2.estado != 'REVOCADA' ORDER BY l2.creada LIMIT 1)
+       LEFT JOIN bots b ON b.id = li.bot_id
       WHERE a.estado != 'ELIMINADA' AND (lower(a.correo) LIKE ?1 OR lower(a.nombre) LIKE ?1 OR lower(a.uid) LIKE ?1)
         AND (?2 = '' OR a.estado = ?2) AND (?3 = '' OR m.plan = ?3) AND (?4 = '' OR m.estado = ?4)
       ORDER BY a.creado DESC LIMIT 300`,
   ).bind(q, estado, plan, membresia).all();
-  return json({ ok: true, alumnos: results.map((a) => ({ ...a, registrado: Boolean(a.registrado), verificado: Boolean(a.verificado) })) });
+  return json({ ok: true, ahora: ahora(), alumnos: results.map((a) => ({ ...a, registrado: Boolean(a.registrado), verificado: Boolean(a.verificado) })) });
 }
 
 async function detalleAlumno(env, id) {
@@ -345,7 +352,7 @@ async function auditoria(env, url) {
 async function listarRoles(env) {
   const { results } = await env.DB.prepare('SELECT correo, rol, creado, por FROM admins ORDER BY correo').all();
   const principales = String(env.ADMIN_EMAILS ?? '').split(',').map(normalizarCorreo).filter(Boolean);
-  return json({ ok: true, principales, roles: results });
+  return json({ ok: true, principales, soloPrincipales: soloPrincipales(env), roles: results });
 }
 
 // ——— Rutas ———
@@ -469,6 +476,7 @@ const RUTAS = [
   ['POST', /^\/roles$/, 'roles', async (c) => {
     const correo = normalizarCorreo(c.body.correo);
     const rol = String(c.body.rol ?? '').toUpperCase();
+    if (soloPrincipales(c.env)) return error(400, 'ROL', 'El acceso está cerrado a los correos de ADMIN_EMAILS. Quita SOLO_ADMIN_EMAILS para dar roles a otras personas.');
     if (!correoValido(correo) || !PERMISOS[rol]) return error(400, 'ROL', 'Escribe un correo y un rol válido (ADMIN, SOPORTE o LECTURA).');
     await c.env.DB.batch([
       c.env.DB.prepare('INSERT INTO admins (correo, rol, creado, por) VALUES (?, ?, ?, ?) ON CONFLICT(correo) DO UPDATE SET rol = excluded.rol, por = excluded.por')

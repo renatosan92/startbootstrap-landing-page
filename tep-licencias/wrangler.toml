@@ -27,6 +27,8 @@ ACCESS_TEAM = "PEGA_AQUI_EL_EQUIPO"
 ACCESS_AUD = "PEGA_AQUI_EL_AUD"
 # Correos que pueden usar /admin, separados por coma.
 ADMIN_EMAILS = "PEGA_AQUI_TU_CORREO"
+# "1": solo entran los correos de ADMIN_EMAILS, aunque haya roles guardados en la administración. Vacío: también entran los roles.
+SOLO_ADMIN_EMAILS = "1"
 # Remitente de los correos de confirmación y recuperación (dominio verificado en Resend).
 CORREO_REMITENTE = "Trading en Paz <hola@tradingenpaz.com>"
 # Opcional: dirección pública del sitio para los enlaces de los correos. Vacío: la del dominio que recibió la petición.
