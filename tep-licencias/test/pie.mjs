@@ -36,6 +36,8 @@ function revisarPie(html, pagina) {
   }
   assert.match(html.slice(fin), /^\s*<\/body>/, `${pagina}: el pie es lo último del body`);
   assert.ok(html.indexOf('/css/pie.css') < html.indexOf('</head>'), `${pagina}: hoja del pie en el head`);
+  assert.equal(html.split('/js/cookies.js').length - 1, 1, `${pagina}: el aviso de cookies se carga una vez`);
+  assert.ok(html.indexOf('/js/cookies.js') < html.indexOf('</head>') && pie.includes('data-cookies'), `${pagina}: aviso de cookies y enlace a sus preferencias`);
 }
 
 // Sesión de alumno para ver /panel.

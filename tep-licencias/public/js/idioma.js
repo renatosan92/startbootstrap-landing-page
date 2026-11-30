@@ -204,7 +204,7 @@ export function iniciarIdioma() {
   for (const b of document.querySelectorAll('[data-idioma]')) {
     b.addEventListener('click', () => {
       idioma = b.dataset.idioma;
-      try { localStorage.setItem(CLAVE, idioma); } catch { /* no pasa nada */ }
+      if (window.tepPreferencias?.()) try { localStorage.setItem(CLAVE, idioma); } catch { /* no pasa nada */ }
       aplicarIdioma();
     });
   }

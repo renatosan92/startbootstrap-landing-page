@@ -12,7 +12,8 @@ export function iniciarTema() {
       const claro = document.documentElement.dataset.theme !== 'light';
       if (claro) document.documentElement.dataset.theme = 'light';
       else delete document.documentElement.dataset.theme;
-      try { localStorage.setItem(TEMA, claro ? 'light' : 'dark'); } catch { /* no pasa nada */ }
+      // Solo se recuerda si aceptó las cookies de preferencias (js/cookies.js).
+      if (window.tepPreferencias?.()) try { localStorage.setItem(TEMA, claro ? 'light' : 'dark'); } catch { /* no pasa nada */ }
       document.querySelectorAll('[data-tema]').forEach(pintarBotonTema);
     });
   }

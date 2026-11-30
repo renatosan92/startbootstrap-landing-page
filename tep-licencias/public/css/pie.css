@@ -30,3 +30,27 @@ body > * { flex-shrink: 0; }
 
 /* Deja sitio al botón flotante de WhatsApp de la presentación para que no tape los enlaces del pie. */
 body:has(.tep-wa) .tep-pie-in { padding-bottom: calc(88px + env(safe-area-inset-bottom)); }
+
+/* Enlace a las preferencias de cookies, bajo el copyright. */
+.tep-pie-cookies button { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; cursor: pointer; }
+.tep-pie-cookies { color: #8a7f9a; }
+
+/* Aviso de cookies: tarjeta fija abajo, sin tapar toda la pantalla. */
+.tep-cookies {
+  position: fixed; z-index: 1000; left: 16px; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom));
+  max-width: 460px; margin-left: auto; padding: 18px; display: grid; gap: 10px;
+  border: 1px solid rgba(180, 142, 224, .3); border-radius: 14px;
+  background: #170a24; color: #d9d2e4; box-shadow: 0 12px 36px rgba(0, 0, 0, .45);
+  font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+.tep-cookies p { margin: 0; }
+.tep-cookies-titulo { color: #faf7ff; font-weight: 700; font-size: 15px; }
+.tep-cookies-botones { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
+.tep-cookies button { min-height: 40px; padding: 8px 18px; border-radius: 10px; font: 600 14px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; }
+.tep-cookies-no { border: 1px solid rgba(180, 142, 224, .4); background: transparent; color: #faf7ff; }
+.tep-cookies-si { border: 0; background: linear-gradient(135deg, #f5dfaa, #c99a3e); color: #1d1429; }
+.tep-cookies button:focus-visible, .tep-pie-cookies button:focus-visible { outline: 2px solid #f5dfaa; outline-offset: 2px; }
+:root[data-theme="light"] .tep-cookies { background: #ffffff; border-color: #e3dcec; color: #4b4057; box-shadow: 0 12px 36px rgba(29, 20, 41, .18); }
+:root[data-theme="light"] .tep-cookies-titulo { color: #1d1429; }
+:root[data-theme="light"] .tep-cookies-no { border-color: #d6cce2; color: #1d1429; }
+:root[data-theme="light"] .tep-pie-cookies { color: #6c6178; }
