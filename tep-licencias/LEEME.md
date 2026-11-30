@@ -7,7 +7,7 @@ Un solo Worker de Cloudflare (`tep-web`) sirve el sitio (inicio con login y plan
 Necesitas Node 22.
 
 ```
-npm test                                         # 57 pruebas: servidor, plataforma, migraciones y pie global
+npm test                                         # 58 pruebas: servidor, plataforma, migraciones y pie global
 npm run test:ea                                  # firma RSA de AlgoTEP_Licencia.mqh (necesita g++, por ejemplo en WSL)
 node --experimental-sqlite test/local.mjs        # abre http://localhost:8787
 ```
@@ -32,7 +32,7 @@ Para ver la administración, en PowerShell: `$env:ADMIN=1; node --experimental-s
 7. Compila AlgoTEP con la licencia (ver abajo) y copia las descargas: `npm run descargas -- "C:\Users\renat\Desktop\Metatrader"`.
 8. `npm run deploy`
 
-Sin `RESEND_API_KEY` el sitio funciona, pero nadie recibe el correo de confirmación, así que el registro abierto queda a medias. El alta con código sigue igual.
+Mientras no haya Resend, `wrangler.toml` trae `SIN_CONFIRMAR_CORREO = "1"`: la cuenta queda activa al crearla y entra directo al panel, sin correo de confirmación. Al activar Resend, quita esa línea para volver a pedir la confirmación. El alta con código sigue igual.
 
 ## Planes, bots y licencias
 

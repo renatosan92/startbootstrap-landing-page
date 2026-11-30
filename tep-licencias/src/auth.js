@@ -105,6 +105,21 @@ async function usarEnlace(env, token, tipo) {
 
 const MENSAJE_REGISTRO = 'Te enviamos un correo para confirmar tu cuenta. Ábrelo y pulsa el enlace (revisa también la carpeta de spam).';
 
+// SIN_CONFIRMAR_CORREO = "1" (para pruebas, sin Resend): la cuenta queda activa al crearla y abre la sesión.
+// Avisa si el correo ya tiene cuenta, porque no hay correo al que mandar el aviso.
+const sinConfirmarCorreo = (env) => String(env.SIN_CONFIRMAR_CORREO ?? '') === '1';
+
+async function registroSinConfirmar(env, { correo, nombre, hash, sal, t }) {
+  const nuevo = await env.DB.prepare(
+    `INSERT INTO alumnos (uid, correo, nombre, estado, verificado, pass_hash, pass_sal, creado, actualizado)
+     VALUES (?, ?, ?, 'ACTIVA', ?, ?, ?, ?, ?) ON CONFLICT(correo) DO NOTHING RETURNING id`,
+  ).bind(idPublico('TEP'), correo, nombre, t, hash, sal, t, t).first();
+  if (!nuevo) return error(409, 'EXISTE', 'Ya hay una cuenta con ese correo. Inicia sesión o recupera tu contraseña.');
+  await registrarEvento(env, { alumno: nuevo.id, tipo: 'registro', detalle: 'sin confirmar el correo', actor: 'alumno', objeto: `alumno:${nuevo.id}` });
+  await sincronizarAlumno(env, nuevo.id, 'alumno');
+  return json({ ok: true, sesion: true }, 200, { 'set-cookie': await abrirSesion(env, nuevo.id) });
+}
+
 // Crear cuenta. Con «codigo» es el alta de siempre (alumno dado de alta por Trading en Paz); sin él, el registro abierto.
 export async function registro(request, env) {
   const body = await leerJson(request);
@@ -121,6 +136,7 @@ export async function registro(request, env) {
 
   const { hash, sal } = await hashContrasena(body.contrasena);
   const t = ahora();
+  if (sinConfirmarCorreo(env)) return registroSinConfirmar(env, { correo, nombre, hash, sal, t });
   const nuevo = await env.DB.prepare(
     `INSERT INTO alumnos (uid, correo, nombre, estado, pass_hash, pass_sal, creado, actualizado)
      VALUES (?, ?, ?, 'PENDIENTE', ?, ?, ?, ?) ON CONFLICT(correo) DO NOTHING RETURNING id`,

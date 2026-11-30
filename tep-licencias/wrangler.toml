@@ -31,6 +31,8 @@ ADMIN_EMAILS = "PEGA_AQUI_TU_CORREO"
 SOLO_ADMIN_EMAILS = "1"
 # Remitente de los correos de confirmación y recuperación (dominio verificado en Resend).
 CORREO_REMITENTE = "Trading en Paz <hola@tradingenpaz.com>"
+# "1": la cuenta queda activa al crearla, sin correo de confirmación (para pruebas sin Resend). Quítalo al activar Resend.
+SIN_CONFIRMAR_CORREO = "1"
 # Opcional: dirección pública del sitio para los enlaces de los correos. Vacío: la del dominio que recibió la petición.
 # SITIO_URL = "https://tradingenpaz.com"
 

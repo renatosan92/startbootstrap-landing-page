@@ -48,7 +48,7 @@ if (crear) {
     if (datos.contrasena !== datos.confirmacion) return mostrarError(error, 'Las dos contraseñas no coinciden.');
     const r = await enviar(crear, '/api/crear-cuenta', datos, 'Creando…');
     if (!r.ok) return;
-    if (datos.codigo) return location.assign('/panel');
+    if (datos.codigo || r.sesion) return location.assign('/panel');
     avisar(r.mensaje);
     crear.querySelector('[type=submit]').hidden = true;
     $('usar-codigo').hidden = true;

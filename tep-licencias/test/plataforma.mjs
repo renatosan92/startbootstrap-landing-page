@@ -60,6 +60,32 @@ await prueba('registro: un correo repetido no crea otra cuenta y responde igual'
   assert.equal(correos.length, antes + 1, 'al dueño del correo le llega el enlace otra vez');
 });
 
+await prueba('registro con SIN_CONFIRMAR_CORREO: la cuenta queda activa, abre sesión y no deja repetir el correo', async () => {
+  env.SIN_CONFIRMAR_CORREO = '1';
+  try {
+    const antes = correos.length;
+    const lucia = cliente(env);
+    const datos = { nombre: 'Lucía Ruiz', correo: 'lucia@tep.test', contrasena: 'clave-de-lucia-1', confirmacion: 'clave-de-lucia-1' };
+    const r = await lucia.llamar('/api/crear-cuenta', { metodo: 'POST', body: datos });
+    assert.equal(r.status, 200);
+    assert.equal(r.data.sesion, true);
+    assert.notEqual(lucia.cookie, '', 'abre la sesión al crear la cuenta');
+    assert.equal(correos.length, antes, 'no envía correo');
+    const [fila] = filas('SELECT * FROM alumnos WHERE correo = ?', 'lucia@tep.test');
+    assert.equal(fila.estado, 'ACTIVA');
+    assert.ok(fila.verificado);
+    assert.equal((await lucia.llamar('/api/yo')).data.alumno.correo, 'lucia@tep.test');
+    const otra = await cliente(env).llamar('/api/crear-cuenta', { metodo: 'POST', body: { ...datos, nombre: 'Otra Persona' } });
+    assert.equal(otra.data.codigo, 'EXISTE');
+    assert.equal(filas('SELECT nombre FROM alumnos WHERE correo = ?', 'lucia@tep.test')[0].nombre, 'Lucía Ruiz');
+  } finally {
+    delete env.SIN_CONFIRMAR_CORREO;
+    // Se borra para no alterar los conteos de las pruebas siguientes.
+    const id = filas('SELECT id FROM alumnos WHERE correo = ?', 'lucia@tep.test')[0]?.id;
+    if (id) for (const t of ['sesiones_web', 'eventos', 'alumnos']) env.DB.raw.prepare(`DELETE FROM ${t} WHERE ${t === 'alumnos' ? 'id' : 'alumno_id'} = ?`).run(id);
+  }
+});
+
 await prueba('entrar sin verificar el correo se rechaza (solo con la contraseña correcta lo dice)', async () => {
   let r = await sofia.llamar('/api/entrar', { metodo: 'POST', body: { correo: 'sofia@tep.test', contrasena: 'mala-contrasena' } });
   assert.equal(r.data.codigo, 'CREDENCIALES');
