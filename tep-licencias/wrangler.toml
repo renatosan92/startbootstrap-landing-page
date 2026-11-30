@@ -42,3 +42,20 @@ CORREO_REMITENTE = "Trading en Paz <hola@tradingenpaz.com>"
 # Revisión de vencimientos programada (apagada: requiere aprobar el costo).
 # [triggers]
 # crons = ["*/15 * * * *"]
+
+# Entorno de prueba: tep-web-prueba.<tu subdominio>.workers.dev, sin dominio propio y con su propia base (tep-db-prueba).
+# Se publica con "npx wrangler deploy --env prueba". ADMIN_EMAILS, ACCESS_TEAM, ACCESS_AUD y CLAVES_SECRET van como
+# secretos del entorno ("npx wrangler secret put NOMBRE --env prueba"), así no quedan en el repositorio.
+# Sin RESEND_API_KEY no salen correos: el dueño confirma la cuenta con «Marcar correo verificado» en /admin.
+[env.prueba]
+name = "tep-web-prueba"
+workers_dev = true
+routes = []
+
+[[env.prueba.d1_databases]]
+binding = "DB"
+database_name = "tep-db-prueba"
+database_id = "ad010518-0bbf-4512-a92b-05fedad199bf"
+
+[env.prueba.vars]
+SOLO_ADMIN_EMAILS = "1"
