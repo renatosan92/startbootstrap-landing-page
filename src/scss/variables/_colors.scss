@@ -1,20 +1,25 @@
 // 
-// Colors: identidad Black Paz de Trading en Paz
+// Colors: identidad de la Bitácora (bitacora.tradingenpaz.com)
 // 
 
-$tep-night: #0f0618;
-$tep-panel: #15101f;
-$tep-panel-2: #1d1429;
-$tep-line: #352943;
-$tep-ink: #faf7ff;
-$tep-muted: #b9b1c6;
-$tep-faint: #8a7f9a;
+$tep-night: #0b0a10;
+$tep-panel: #141120;
+$tep-panel-2: #1f1b2e;
+$tep-line: #2c2640;
+$tep-ink: #fff;
+$tep-text: #e8ecf3;
+$tep-muted: #9690a8;
+$tep-brand: #8b5cf6;
+$tep-brand-2: #a78bfa;
+// Fondo de los botones: un tono más oscuro que $tep-brand para que el texto blanco pase AA (5,7:1).
+$tep-brand-btn: #7c3aed;
+$tep-ok: #22c55e;
+$tep-warn: #f5a524;
+// El dorado solo identifica al plan GOAT.
 $tep-gold: #f5dfaa;
 $tep-gold-edge: #e6c87c;
-$tep-violet: #9764c7;
-$tep-ok: #3ecf8e;
 
-$primary: $tep-violet;
+$primary: $tep-brand;
 $body-bg: $tep-night;
-$body-color: $tep-ink;
-$link-color: $tep-gold;
+$body-color: $tep-text;
+$link-color: $tep-brand-2;

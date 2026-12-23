@@ -1,5 +1,10 @@
 // 
-// Typography: la misma pila del sistema que usa la página de Black Paz
+// Typography: Manrope para el texto y JetBrains Mono para cifras y claves, como en la Bitácora.
+// Las fuentes van en assets/fonts para no depender de Google Fonts.
 // 
 
-$font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@font-face { font-family: "Manrope"; src: url("../assets/fonts/manrope-latin-wght-normal.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("../assets/fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+
+$font-family-sans-serif: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+$font-family-monospace: "JetBrains Mono", ui-monospace, Consolas, monospace;
